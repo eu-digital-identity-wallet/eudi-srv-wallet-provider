@@ -22,6 +22,7 @@ import at.asitplus.signum.indispensable.io.ByteArrayBase64UrlSerializer
 import at.asitplus.signum.indispensable.io.InstantLongSerializer
 import at.asitplus.signum.indispensable.josef.JwsAlgorithm
 import at.asitplus.signum.indispensable.josef.toJwsAlgorithm
+import at.asitplus.signum.indispensable.pki.X509Certificate
 import at.asitplus.signum.supreme.sign.Signer
 import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.adapter.output.serialization.DurationSecondsSerializer
@@ -111,13 +112,17 @@ data class Confirmation(
     @Required @SerialName(RFC7800.JWK) val jwk: JsonWebKeyECCryptoPublicKey,
 )
 
-@JvmInline
-value class JwsSigner(
+data class JwsSigner(
     val signer: Signer,
+    val certificateChain: NonEmptyList<X509Certificate>,
 ) : Signer by signer {
     init {
         signer.signatureAlgorithm.toJwsAlgorithm().getOrElse {
             throw IllegalArgumentException("signer is not using a JwsAlgorithm", it)
+        }
+
+        require(signer.publicKey == certificateChain.head.decodedPublicKey.getOrThrow()) {
+            "signer does not correspond to the public key of the provided leaf certificate"
         }
     }
 

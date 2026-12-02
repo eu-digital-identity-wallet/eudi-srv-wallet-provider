@@ -13,9 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.config
+package eu.europa.ec.eudi.walletprovider.adapter.output.jose
 
-import arrow.core.NonEmptyList
 import arrow.core.toNonEmptyListOrThrow
 import arrow.fx.coroutines.resourceScope
 import at.asitplus.signum.indispensable.CryptoPublicKey
@@ -23,6 +22,8 @@ import at.asitplus.signum.indispensable.Digest
 import at.asitplus.signum.indispensable.ECCurve
 import at.asitplus.signum.indispensable.pki.X509Certificate
 import at.asitplus.signum.supreme.os.JKSProvider
+import eu.europa.ec.eudi.walletprovider.config.SigningAlgorithm
+import eu.europa.ec.eudi.walletprovider.config.SigningKeyConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,15 +31,21 @@ import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 import java.security.KeyStore
 
-internal suspend fun SigningKeyConfiguration.load(): Pair<JwsSigner, NonEmptyList<X509Certificate>> {
+internal suspend fun JwsSigner(config: SigningKeyConfiguration): JwsSigner {
     val keystore =
         resourceScope {
             withContext(Dispatchers.IO) {
-                val inputStream = install(Files.newInputStream(keystoreFile, StandardOpenOption.READ))
+                val inputStream = install(Files.newInputStream(config.keystoreFile, StandardOpenOption.READ))
                 KeyStore
-                    .getInstance(keystoreType.value)
+                    .getInstance(config.keystoreType.value)
                     .apply {
-                        load(inputStream, keystorePassword?.value.orEmpty().toCharArray())
+                        load(
+                            inputStream,
+                            config.keystorePassword
+                                ?.value
+                                .orEmpty()
+                                .toCharArray(),
+                        )
                     }
             }
         }
@@ -51,7 +58,7 @@ internal suspend fun SigningKeyConfiguration.load(): Pair<JwsSigner, NonEmptyLis
         }.getOrThrow()
 
     val (digest, curve) =
-        when (algorithm) {
+        when (config.algorithm) {
             SigningAlgorithm.ES256 -> Digest.SHA256 to ECCurve.SECP_256_R_1
             SigningAlgorithm.ES384 -> Digest.SHA384 to ECCurve.SECP_384_R_1
             SigningAlgorithm.ES512 -> Digest.SHA512 to ECCurve.SECP_521_R_1
@@ -59,11 +66,15 @@ internal suspend fun SigningKeyConfiguration.load(): Pair<JwsSigner, NonEmptyLis
 
     val signer =
         keystoreProvider
-            .getSignerForKey(keyAlias.value) {
+            .getSignerForKey(config.keyAlias.value) {
                 ec {
                     this.digest = digest
                 }
-                privateKeyPassword = keyPassword?.value.orEmpty().toCharArray()
+                privateKeyPassword =
+                    config.keyPassword
+                        ?.value
+                        .orEmpty()
+                        .toCharArray()
             }.getOrThrow()
 
     val publicKey = signer.publicKey
@@ -76,13 +87,13 @@ internal suspend fun SigningKeyConfiguration.load(): Pair<JwsSigner, NonEmptyLis
 
     val certificateChain =
         keystore
-            .getCertificateChain(keyAlias.value)
+            .getCertificateChain(config.keyAlias.value)
             .map {
                 X509Certificate.decodeFromDer(it.encoded)
             }.dropRootCaIfNeeded()
             .toNonEmptyListOrThrow()
 
-    return JwsSigner(signer) to certificateChain
+    return JwsSigner(signer, certificateChain)
 }
 
 private fun List<X509Certificate>.dropRootCaIfNeeded(): List<X509Certificate> =

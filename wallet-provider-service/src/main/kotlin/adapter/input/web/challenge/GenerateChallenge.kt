@@ -13,31 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.config
+package eu.europa.ec.eudi.walletprovider.adapter.input.web.challenge
 
+import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import eu.europa.ec.eudi.walletprovider.domain.Base64UrlSafeByteArray
 import eu.europa.ec.eudi.walletprovider.domain.challenge.Challenge
-import eu.europa.ec.eudi.walletprovider.port.input.challenge.GenerateChallenge
 import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.response.*
+import io.ktor.server.response.respond
 import io.ktor.server.routing.*
 import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
-import org.slf4j.LoggerFactory
 
-private val logger = LoggerFactory.getLogger("ChallengeRoutes")
+context(context: WalletProviderContext)
+internal fun Route.generateChallenge() {
+    post("/challenge") {
+        val challenge = context.generateChallenge()
+        logger.info("Generated new Challenge: {}", challenge)
 
-fun Application.configureChallengeRoutes(generateChallenge: GenerateChallenge) {
-    routing {
-        route("/challenge") {
-            post {
-                val challenge = generateChallenge()
-                logger.info("Generated new Challenge: {}", challenge)
-
-                call.respond(HttpStatusCode.OK, ChallengeResponse(challenge))
-            }
-        }
+        call.respond(HttpStatusCode.OK, ChallengeResponse(challenge))
     }
 }
 

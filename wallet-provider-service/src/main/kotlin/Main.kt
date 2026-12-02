@@ -15,6 +15,13 @@
  */
 package eu.europa.ec.eudi.walletprovider
 
-import eu.europa.ec.eudi.walletprovider.config.WalletProviderApplication
+import com.sksamuel.hoplite.ConfigLoader
+import eu.europa.ec.eudi.walletprovider.adapter.output.hoplite.loadConfigOrThrow
+import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
+import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 
-fun main() = WalletProviderApplication.run()
+fun main() =
+    WalletProviderApplication.run(
+        ConfigLoader.loadConfigOrThrow<WalletProviderConfiguration>(),
+        Clock.System,
+    )

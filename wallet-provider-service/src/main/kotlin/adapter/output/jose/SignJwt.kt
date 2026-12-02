@@ -27,7 +27,6 @@ import eu.europa.ec.eudi.walletprovider.port.output.jose.SignJwt
 
 inline fun <reified T : Any> SignJwt(
     signer: JwsSigner,
-    certificateChain: NonEmptyList<X509Certificate>,
     type: JwtType,
 ): SignJwt<T> =
     object : SignJwt<T> {
@@ -38,7 +37,7 @@ inline fun <reified T : Any> SignJwt(
             val header =
                 JwsHeader(
                     algorithm = signingAlgorithm,
-                    certificateChain = certificateChain,
+                    certificateChain = signer.certificateChain,
                     type = type.value,
                 )
 

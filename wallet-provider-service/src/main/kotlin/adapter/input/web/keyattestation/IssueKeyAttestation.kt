@@ -13,61 +13,54 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.config
+package eu.europa.ec.eudi.walletprovider.adapter.input.web.keyattestation
 
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
 import arrow.core.raise.effect
 import arrow.core.raise.getOrElse
 import arrow.core.serialization.NonEmptyListSerializer
+import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import eu.europa.ec.eudi.walletprovider.domain.keyattestation.KeyAttestation
-import eu.europa.ec.eudi.walletprovider.port.input.keyattestation.IssueKeyAttestation
 import eu.europa.ec.eudi.walletprovider.port.input.keyattestation.KeyAttestationIssuanceFailure
 import eu.europa.ec.eudi.walletprovider.port.input.keyattestation.KeyAttestationIssuanceRequest
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.PlatformKeyAttestationValidationFailure
-import io.ktor.http.*
-import io.ktor.server.application.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.request.receive
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingContext
+import io.ktor.server.routing.post
+import io.ktor.server.routing.route
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.slf4j.Logger
-import org.slf4j.LoggerFactory
 
-private val logger = LoggerFactory.getLogger("KeyAttestationRoutes")
-
-fun Application.configureKeyAttestationRoutes(issueKeyAttestation: IssueKeyAttestation) {
-    routing {
-        route("/key-attestation") {
-            route("/platform-key-attestation/android") {
-                post {
-                    issueKeyAttestation<KeyAttestationIssuanceRequest.PlatformKeyAttestation.Android>()
-                }
+context(context: WalletProviderContext)
+internal fun Route.issueKeyAttestation() {
+    route("/key-attestation") {
+        route("/platform-key-attestation") {
+            post("/android") {
+                issueKeyAttestation<KeyAttestationIssuanceRequest.PlatformKeyAttestation.Android>()
             }
-            route("/platform-key-attestation/ios") {
-                post {
-                    issueKeyAttestation<KeyAttestationIssuanceRequest.PlatformKeyAttestation.Ios>()
-                }
+            post("/ios") {
+                issueKeyAttestation<KeyAttestationIssuanceRequest.PlatformKeyAttestation.Ios>()
             }
-            route("/jwk-set") {
-                post {
-                    issueKeyAttestation<KeyAttestationIssuanceRequest.JwkSet>()
-                }
-            }
+        }
+        post("/jwk-set") {
+            issueKeyAttestation<KeyAttestationIssuanceRequest.JwkSet>()
         }
     }
 }
 
-context(context: RoutingContext)
-private suspend inline operator fun <reified T : KeyAttestationIssuanceRequest> IssueKeyAttestation.invoke() {
-    val call = context.call
+context(context: WalletProviderContext)
+private suspend inline fun <reified T : KeyAttestationIssuanceRequest> RoutingContext.issueKeyAttestation() {
     val request = call.receive<T>()
     logger.info("Received KeyAttestationIssuanceRequest: {}", request)
 
     effect {
-        val keyAttestation = invoke(request)
+        val keyAttestation = context.issueKeyAttestation(request)
         logger.info("Successfully issued KeyAttestation: {}", keyAttestation)
         call.respond(HttpStatusCode.OK, keyAttestation.toKeyAttestationResponse())
     }.getOrElse { failure ->
