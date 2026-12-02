@@ -24,7 +24,7 @@ import io.ktor.server.routing.*
 context(context: WalletProviderContext)
 internal fun Route.getProtectedResourceMetadata() {
     get(RFC9728.WELL_KNOWN_URI_SUFFIX) {
-        logger.info("Getting Protected Resource Metadata")
+        MetadataRoutes.logger.info("Getting Protected Resource Metadata")
         val metadata = context.getProtectedResourceMetadata()
         call.respond(HttpStatusCode.OK, metadata)
     }

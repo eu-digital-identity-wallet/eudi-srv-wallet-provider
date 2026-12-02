@@ -51,14 +51,14 @@ internal fun Route.issueWalletInstanceAttestation() {
 context(context: WalletProviderContext)
 private suspend inline fun <reified T : WalletInstanceAttestationIssuanceRequest> RoutingContext.issueWalletInstanceAttestation() {
     val request = call.receive<T>()
-    logger.info("Received WalletInstanceAttestationIssuanceRequest: {}", request)
+    WalletInstanceAttestationRoutes.logger.info("Received WalletInstanceAttestationIssuanceRequest: {}", request)
 
     effect {
         val walletInstanceAttestation = context.issueWalletInstanceAttestation(request)
-        logger.info("Successfully issued WalletInstanceAttestation: {}", walletInstanceAttestation)
+        WalletInstanceAttestationRoutes.logger.info("Successfully issued WalletInstanceAttestation: {}", walletInstanceAttestation)
         call.respond(HttpStatusCode.OK, walletInstanceAttestation.toWalletInstanceAttestationResponse())
     }.getOrElse { failure ->
-        logger.warn(failure)
+        WalletInstanceAttestationRoutes.logger.warn(failure)
         call.respond(HttpStatusCode.BadRequest, failure.toWalletInstanceAttestationErrorResponse())
     }
 }

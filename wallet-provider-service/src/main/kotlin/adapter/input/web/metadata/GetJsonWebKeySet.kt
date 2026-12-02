@@ -23,7 +23,7 @@ import io.ktor.server.routing.*
 context(context: WalletProviderContext)
 internal fun Route.getJsonWebKeySet() {
     get("/jwks") {
-        logger.info("Getting JWKS")
+        MetadataRoutes.logger.info("Getting JWKS")
         val jwkSet = context.getJsonWebKeySet()
         call.respond(HttpStatusCode.OK, jwkSet)
     }

@@ -20,9 +20,9 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import org.slf4j.LoggerFactory
 
-internal val logger = LoggerFactory.getLogger(KeyAttestationRoutes::class.java)
-
 internal object KeyAttestationRoutes {
+    internal val logger = LoggerFactory.getLogger(KeyAttestationRoutes::class.java)
+
     context(application: Application, context: WalletProviderContext)
     fun configure() {
         application.routing {

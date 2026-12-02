@@ -28,7 +28,7 @@ context(context: WalletProviderContext)
 internal fun Route.generateChallenge() {
     post("/challenge") {
         val challenge = context.generateChallenge()
-        logger.info("Generated new Challenge: {}", challenge)
+        ChallengeRoutes.logger.info("Generated new Challenge: {}", challenge)
 
         call.respond(HttpStatusCode.OK, ChallengeResponse(challenge))
     }

@@ -54,14 +54,14 @@ internal fun Route.issueKeyAttestation() {
 context(context: WalletProviderContext)
 private suspend inline fun <reified T : KeyAttestationIssuanceRequest> RoutingContext.issueKeyAttestation() {
     val request = call.receive<T>()
-    logger.info("Received KeyAttestationIssuanceRequest: {}", request)
+    KeyAttestationRoutes.logger.info("Received KeyAttestationIssuanceRequest: {}", request)
 
     effect {
         val keyAttestation = context.issueKeyAttestation(request)
-        logger.info("Successfully issued KeyAttestation: {}", keyAttestation)
+        KeyAttestationRoutes.logger.info("Successfully issued KeyAttestation: {}", keyAttestation)
         call.respond(HttpStatusCode.OK, keyAttestation.toKeyAttestationResponse())
     }.getOrElse { failure ->
-        logger.warn(failure)
+        KeyAttestationRoutes.logger.warn(failure)
         call.respond(HttpStatusCode.BadRequest, failure.toKeyAttestationErrorResponse())
     }
 }

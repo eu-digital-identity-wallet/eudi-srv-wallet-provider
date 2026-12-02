@@ -20,9 +20,9 @@ import io.ktor.server.application.*
 import io.ktor.server.routing.*
 import org.slf4j.LoggerFactory
 
-internal val logger = LoggerFactory.getLogger(MetadataRoutes::class.java)
-
 internal object MetadataRoutes {
+    internal val logger = LoggerFactory.getLogger(MetadataRoutes::class.java)
+
     context(application: Application, context: WalletProviderContext)
     fun configure() {
         application.routing {
