@@ -26,7 +26,7 @@ r2dbc-mssql = "1.0.7.RELEASE"
 r2dbc-pool = "1.0.2.RELEASE"
 testcontainers = "2.0.5"
 jdbc-mysql = "26.10.0"
-reactor = "2025.0.7"
+reactor = "2026.0.0"
 uri-kmp = "0.0.21"
 
 [libraries]
