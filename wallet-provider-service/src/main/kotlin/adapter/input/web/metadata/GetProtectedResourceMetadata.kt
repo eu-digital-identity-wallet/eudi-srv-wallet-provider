@@ -17,10 +17,9 @@ package eu.europa.ec.eudi.walletprovider.adapter.input.web.metadata
 
 import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import eu.europa.ec.eudi.walletprovider.domain.specification.RFC9728
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.response.respond
-import io.ktor.server.routing.Route
-import io.ktor.server.routing.get
+import io.ktor.http.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 
 context(context: WalletProviderContext)
 internal fun Route.getProtectedResourceMetadata() {

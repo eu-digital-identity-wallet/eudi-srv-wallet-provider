@@ -19,7 +19,7 @@ import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import eu.europa.ec.eudi.walletprovider.domain.Base64UrlSafeByteArray
 import eu.europa.ec.eudi.walletprovider.domain.challenge.Challenge
 import io.ktor.http.*
-import io.ktor.server.response.respond
+import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable

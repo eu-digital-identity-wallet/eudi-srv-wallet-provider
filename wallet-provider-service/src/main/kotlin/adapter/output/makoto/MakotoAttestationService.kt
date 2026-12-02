@@ -18,13 +18,11 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.makoto
 import arrow.core.Ior
 import at.asitplus.attestation.IosAttestationConfiguration
 import at.asitplus.attestation.Makoto
-import at.asitplus.attestation.NoopAttestationService
 import at.asitplus.attestation.android.AndroidAttestationConfiguration
 import eu.europa.ec.eudi.walletprovider.config.IosKeyAttestationConfiguration.ApplicationConfiguration.IosEnvironment
 import eu.europa.ec.eudi.walletprovider.config.PlatformKeyAttestationValidationConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import eu.europa.ec.eudi.walletprovider.domain.time.toKotlinClock
-import org.slf4j.LoggerFactory
 import at.asitplus.attestation.AttestationService as MakotoAttestationService
 
 internal fun MakotoAttestationService(

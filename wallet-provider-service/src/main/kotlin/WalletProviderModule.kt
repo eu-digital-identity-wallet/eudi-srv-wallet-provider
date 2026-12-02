@@ -19,7 +19,8 @@ import eu.europa.ec.eudi.walletprovider.adapter.input.web.challenge.ChallengeRou
 import eu.europa.ec.eudi.walletprovider.adapter.input.web.keyattestation.KeyAttestationRoutes
 import eu.europa.ec.eudi.walletprovider.adapter.input.web.metadata.MetadataRoutes
 import eu.europa.ec.eudi.walletprovider.adapter.input.web.walletinstanceattestation.WalletInstanceAttestationRoutes
-import eu.europa.ec.eudi.walletprovider.config.*
+import eu.europa.ec.eudi.walletprovider.config.SwaggerUiConfiguration
+import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import io.ktor.client.*
 import io.ktor.http.CacheControl.*

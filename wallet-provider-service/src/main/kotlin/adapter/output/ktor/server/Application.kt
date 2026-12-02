@@ -15,8 +15,7 @@
  */
 package eu.europa.ec.eudi.walletprovider.adapter.output.ktor.server
 
-import io.ktor.server.application.Application
-import io.ktor.server.application.ApplicationStopped
+import io.ktor.server.application.*
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext

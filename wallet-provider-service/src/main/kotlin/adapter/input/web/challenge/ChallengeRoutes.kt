@@ -16,8 +16,8 @@
 package eu.europa.ec.eudi.walletprovider.adapter.input.web.challenge
 
 import eu.europa.ec.eudi.walletprovider.WalletProviderContext
-import io.ktor.server.application.Application
-import io.ktor.server.routing.routing
+import io.ktor.server.application.*
+import io.ktor.server.routing.*
 import org.slf4j.LoggerFactory
 
 internal val logger = LoggerFactory.getLogger(ChallengeRoutes::class.java)
