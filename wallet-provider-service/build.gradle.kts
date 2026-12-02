@@ -15,12 +15,12 @@ repositories {
 }
 
 dependencies {
-    implementation(enforcedPlatform(libs.kotlin.bom))
-    implementation(enforcedPlatform(libs.kotlinx.coroutines.bom))
-    implementation(enforcedPlatform(libs.kotlinx.serialization.bom))
-    implementation(enforcedPlatform(libs.ktor.bom))
-    implementation(enforcedPlatform(libs.slf4j.bom))
-    implementation(enforcedPlatform(libs.arrow.bom))
+    implementation(platform(libs.kotlin.bom))
+    implementation(platform(libs.kotlinx.coroutines.bom))
+    implementation(platform(libs.kotlinx.serialization.bom))
+    implementation(platform(libs.ktor.bom))
+    implementation(platform(libs.slf4j.bom))
+    implementation(platform(libs.arrow.bom))
     components.all<VirtualPlatformAlignmentRule> {
         val virtualPlatform = libs.bouncycastle.bom.get()
         params(virtualPlatform.group, virtualPlatform.name)
@@ -29,9 +29,9 @@ dependencies {
         val virtualPlatform = libs.hoplite.bom.get()
         params(virtualPlatform.group, virtualPlatform.name)
     }
-    implementation(enforcedPlatform(libs.exposed.bom))
-    implementation(enforcedPlatform(libs.reactor.bom))
-    testImplementation(enforcedPlatform(libs.testcontainers.bom))
+    implementation(platform(libs.exposed.bom))
+    implementation(platform(libs.reactor.bom))
+    testImplementation(platform(libs.testcontainers.bom))
 
     implementation(libs.kotlin.stdlib)
 
