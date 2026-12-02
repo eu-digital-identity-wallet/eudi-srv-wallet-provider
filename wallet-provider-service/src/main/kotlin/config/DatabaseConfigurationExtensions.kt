@@ -16,7 +16,7 @@
 package eu.europa.ec.eudi.walletprovider.config
 
 import arrow.fx.coroutines.ResourceScope
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.challenge.Challenges
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.Challenges
 import io.r2dbc.spi.IsolationLevel
 import org.jetbrains.exposed.v1.migration.r2dbc.MigrationUtils
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase

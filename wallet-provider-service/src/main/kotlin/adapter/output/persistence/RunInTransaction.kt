@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.adapter.persistence
+package eu.europa.ec.eudi.walletprovider.adapter.output.persistence
 
 import eu.europa.ec.eudi.walletprovider.port.output.persistence.RunInTransaction
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase

@@ -23,13 +23,13 @@ import at.asitplus.attestation.Makoto
 import at.asitplus.attestation.NoopAttestationService
 import at.asitplus.attestation.android.AndroidAttestationConfiguration
 import at.asitplus.signum.indispensable.pki.X509Certificate
-import eu.europa.ec.eudi.walletprovider.adapter.jose.SignJwt
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.RunInTransaction
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.challenge.ChallengeRepository
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.forUpdateOption
-import eu.europa.ec.eudi.walletprovider.adapter.platformkeyattestation.ValidatePlatformKeyAttestation
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.AllocateStatusListToken
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.ApiKey
+import eu.europa.ec.eudi.walletprovider.adapter.output.jose.SignJwt
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.RunInTransaction
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.ChallengeRepository
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.forUpdateOption
+import eu.europa.ec.eudi.walletprovider.adapter.output.platformkeyattestation.ValidatePlatformKeyAttestation
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.AllocateStatusListToken
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.ApiKey
 import eu.europa.ec.eudi.walletprovider.config.IosKeyAttestationConfiguration.ApplicationConfiguration.IosEnvironment
 import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
 import eu.europa.ec.eudi.walletprovider.domain.JwtType
@@ -42,26 +42,20 @@ import eu.europa.ec.eudi.walletprovider.port.input.keyattestation.IssueKeyAttest
 import eu.europa.ec.eudi.walletprovider.port.input.walletinstanceattestation.IssueWalletInstanceAttestation
 import eu.europa.ec.eudi.walletprovider.port.output.challenge.ValidateChallenge
 import io.ktor.client.*
-import io.ktor.client.engine.cio.*
-import io.ktor.http.*
 import io.ktor.http.CacheControl.*
 import io.ktor.http.content.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.cachingheaders.*
 import io.ktor.server.plugins.contentnegotiation.*
-import io.ktor.server.plugins.cors.maxAgeDuration
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.forwardedheaders.*
 import io.ktor.server.plugins.swagger.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
-import org.jetbrains.exposed.v1.core.vendors.*
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import org.slf4j.LoggerFactory
-import kotlin.math.max
-import kotlin.time.Duration.Companion.days
 import at.asitplus.attestation.AttestationService as MakotoAttestationService
 
 private val logger = LoggerFactory.getLogger("WalletProviderModule")

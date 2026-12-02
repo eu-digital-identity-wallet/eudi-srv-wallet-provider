@@ -21,8 +21,8 @@ import com.sksamuel.hoplite.*
 import com.sksamuel.hoplite.decoder.Decoder
 import com.sksamuel.hoplite.fp.invalid
 import com.sksamuel.hoplite.fp.valid
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.CountryCode
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.StatusListName
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.CountryCode
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.StatusListName
 import eu.europa.ec.eudi.walletprovider.domain.*
 import eu.europa.ec.eudi.walletprovider.domain.specification.AttestationBasedClientAuthentication
 import eu.europa.ec.eudi.walletprovider.domain.specification.OpenId4VCI

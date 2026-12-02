@@ -24,8 +24,8 @@ import at.asitplus.signum.indispensable.josef.JwsAlgorithm
 import at.asitplus.signum.indispensable.josef.toJwsAlgorithm
 import at.asitplus.signum.supreme.sign.Signer
 import com.eygraber.uri.Url
-import eu.europa.ec.eudi.walletprovider.adapter.serialization.DurationSecondsSerializer
-import eu.europa.ec.eudi.walletprovider.adapter.serialization.ECCryptoPublicKeyJsonWebKeySerializer
+import eu.europa.ec.eudi.walletprovider.adapter.output.serialization.DurationSecondsSerializer
+import eu.europa.ec.eudi.walletprovider.adapter.output.serialization.ECCryptoPublicKeyJsonWebKeySerializer
 import eu.europa.ec.eudi.walletprovider.domain.specification.RFC7517
 import eu.europa.ec.eudi.walletprovider.domain.specification.RFC7800
 import kotlinx.serialization.Required

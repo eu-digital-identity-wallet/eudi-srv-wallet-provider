@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist
+package eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist
 
 import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.domain.NonBlankString

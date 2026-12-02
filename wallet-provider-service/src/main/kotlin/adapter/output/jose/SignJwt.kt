@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.adapter.jose
+package eu.europa.ec.eudi.walletprovider.adapter.output.jose
 
 import arrow.core.NonEmptyList
 import at.asitplus.signum.indispensable.josef.JwsAlgorithm

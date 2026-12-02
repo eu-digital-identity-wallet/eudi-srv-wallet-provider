@@ -26,7 +26,7 @@ import arrow.fx.coroutines.ResourceScope
 import com.eygraber.uri.Uri
 import com.eygraber.uri.Url
 import com.sksamuel.hoplite.Secret
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.challenge.Challenges
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.Challenges
 import eu.europa.ec.eudi.walletprovider.config.*
 import eu.europa.ec.eudi.walletprovider.domain.specification.AttestationBasedClientAuthentication
 import eu.europa.ec.eudi.walletprovider.domain.specification.OpenId4VCI

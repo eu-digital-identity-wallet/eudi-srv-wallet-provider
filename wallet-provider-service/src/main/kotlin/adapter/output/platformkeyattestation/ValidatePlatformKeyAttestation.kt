@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider.adapter.platformkeyattestation
+package eu.europa.ec.eudi.walletprovider.adapter.output.platformkeyattestation
 
 import arrow.core.raise.context.ensure
 import arrow.core.raise.context.raise
