@@ -17,6 +17,7 @@ package eu.europa.ec.eudi.walletprovider
 
 import arrow.core.right
 import at.asitplus.attestation.NoopAttestationService
+import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.adapter.output.exposed.R2dbcDatabase
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.JwsSigner
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.SignJwt
@@ -30,10 +31,7 @@ import eu.europa.ec.eudi.walletprovider.adapter.output.platformkeyattestation.Va
 import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.AllocateStatusListToken
 import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.ApiKey
 import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
-import eu.europa.ec.eudi.walletprovider.domain.Issuer
-import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
 import eu.europa.ec.eudi.walletprovider.domain.JwtType
-import eu.europa.ec.eudi.walletprovider.domain.Name
 import eu.europa.ec.eudi.walletprovider.domain.specification.AttestationBasedClientAuthentication
 import eu.europa.ec.eudi.walletprovider.domain.specification.OpenId4VCI
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
@@ -46,8 +44,8 @@ import eu.europa.ec.eudi.walletprovider.port.input.metadata.GetProtectedResource
 import eu.europa.ec.eudi.walletprovider.port.input.metadata.GetProtectedResourceMetadataLive
 import eu.europa.ec.eudi.walletprovider.port.input.walletinstanceattestation.IssueWalletInstanceAttestation
 import eu.europa.ec.eudi.walletprovider.port.output.challenge.ValidateChallenge
-import io.ktor.client.HttpClient
-import io.ktor.server.application.Application
+import io.ktor.client.*
+import io.ktor.server.application.*
 import org.jetbrains.exposed.v1.migration.r2dbc.MigrationUtils
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import org.jetbrains.exposed.v1.r2dbc.transactions.TransactionManager
@@ -56,9 +54,6 @@ import org.slf4j.LoggerFactory
 
 internal class WalletProviderContext private constructor(
     val clock: Clock,
-    val issuer: Issuer,
-    val name: Name,
-    val signer: JwsSigner,
     val generateChallenge: GenerateChallenge,
     val issueWalletInstanceAttestation: IssueWalletInstanceAttestation,
     val issueKeyAttestation: IssueKeyAttestation,
@@ -156,15 +151,19 @@ internal class WalletProviderContext private constructor(
                 GetProtectedResourceMetadataLive(
                     config.issuer.publicUrl,
                     config.issuer.name,
-                    signer,
+                    signer.signingAlgorithm,
+                    Url.parse(
+                        config.issuer.publicUrl.value
+                            .buildUpon()
+                            .appendPath("jwks")
+                            .build()
+                            .toString(),
+                    ),
                 )
             val getJsonWebKeySet = GetJsonWebKeySetLive(signer)
 
             return WalletProviderContext(
                 clock,
-                config.issuer.publicUrl,
-                config.issuer.name,
-                signer,
                 generateChallenge,
                 issueWalletInstanceAttestation,
                 issueKeyAttestation,

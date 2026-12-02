@@ -16,9 +16,9 @@
 package eu.europa.ec.eudi.walletprovider.port.input.metadata
 
 import arrow.core.nonEmptyListOf
+import at.asitplus.signum.indispensable.josef.JwsAlgorithm
 import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.domain.Issuer
-import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
 import eu.europa.ec.eudi.walletprovider.domain.Name
 import eu.europa.ec.eudi.walletprovider.domain.metadata.ProtectedResourceMetadata
 
@@ -29,19 +29,11 @@ internal fun interface GetProtectedResourceMetadata {
 internal class GetProtectedResourceMetadataLive(
     private val issuer: Issuer,
     private val name: Name,
-    private val signer: JwsSigner,
+    private val signingAlgorithm: JwsAlgorithm,
+    private val jwksUri: Url,
 ) : GetProtectedResourceMetadata {
-    override fun invoke(): ProtectedResourceMetadata {
-        val jwksUri =
-            Url.parse(
-                issuer.value
-                    .buildUpon()
-                    .appendPath("jwks")
-                    .build()
-                    .toString(),
-            )
-        val signingAlgorithm = signer.signingAlgorithm
-        return ProtectedResourceMetadata(
+    override fun invoke(): ProtectedResourceMetadata =
+        ProtectedResourceMetadata(
             issuer,
             jwksUri,
             name,
@@ -49,5 +41,4 @@ internal class GetProtectedResourceMetadataLive(
             clientAttestationSigningAlgorithmsSupported = nonEmptyListOf(signingAlgorithm),
             proofSigningAlgorithmsSupported = nonEmptyListOf(signingAlgorithm),
         )
-    }
 }
