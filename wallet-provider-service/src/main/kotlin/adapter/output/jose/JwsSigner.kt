@@ -25,48 +25,38 @@ import at.asitplus.signum.supreme.os.JKSProvider
 import eu.europa.ec.eudi.walletprovider.config.SigningAlgorithm
 import eu.europa.ec.eudi.walletprovider.config.SigningKeyConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
 import java.security.KeyStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal suspend fun JwsSigner(config: SigningKeyConfiguration): JwsSigner {
-    val keystore =
-        resourceScope {
-            withContext(Dispatchers.IO) {
-                val inputStream = install(Files.newInputStream(config.keystoreFile, StandardOpenOption.READ))
-                KeyStore
-                    .getInstance(config.keystoreType.value)
-                    .apply {
-                        load(
-                            inputStream,
-                            config.keystorePassword
-                                ?.value
-                                .orEmpty()
-                                .toCharArray(),
-                        )
-                    }
+    val keystore = resourceScope {
+        withContext(Dispatchers.IO) {
+            val inputStream =
+                install(Files.newInputStream(config.keystoreFile, StandardOpenOption.READ))
+            KeyStore.getInstance(config.keystoreType.value).apply {
+                load(
+                    inputStream,
+                    config.keystorePassword?.value.orEmpty().toCharArray(),
+                )
             }
         }
+    }
 
-    val keystoreProvider =
-        JKSProvider {
-            withBackingObject {
-                store = keystore
-            }
-        }.getOrThrow()
+    val keystoreProvider = JKSProvider {
+        withBackingObject {
+            store = keystore
+        }
+    }
+        .getOrThrow()
 
-    data class DigestAndCurve(
-        val digest: Digest,
-        val curve: ECCurve,
-    )
-
-    val (digest, curve) =
+    val [digest, curve] =
         when (config.algorithm) {
-            SigningAlgorithm.ES256 -> DigestAndCurve(Digest.SHA256, ECCurve.SECP_256_R_1)
-            SigningAlgorithm.ES384 -> DigestAndCurve(Digest.SHA384, ECCurve.SECP_384_R_1)
-            SigningAlgorithm.ES512 -> DigestAndCurve(Digest.SHA512, ECCurve.SECP_521_R_1)
+            SigningAlgorithm.ES256 -> Digest.SHA256 to ECCurve.SECP_256_R_1
+            SigningAlgorithm.ES384 -> Digest.SHA384 to ECCurve.SECP_384_R_1
+            SigningAlgorithm.ES512 -> Digest.SHA512 to ECCurve.SECP_521_R_1
         }
 
     val signer =
@@ -75,12 +65,9 @@ internal suspend fun JwsSigner(config: SigningKeyConfiguration): JwsSigner {
                 ec {
                     this.digest = digest
                 }
-                privateKeyPassword =
-                    config.keyPassword
-                        ?.value
-                        .orEmpty()
-                        .toCharArray()
-            }.getOrThrow()
+                privateKeyPassword = config.keyPassword?.value.orEmpty().toCharArray()
+            }
+            .getOrThrow()
 
     val publicKey = signer.publicKey
     require(publicKey is CryptoPublicKey.EC) {
@@ -95,16 +82,15 @@ internal suspend fun JwsSigner(config: SigningKeyConfiguration): JwsSigner {
             .getCertificateChain(config.keyAlias.value)
             .map {
                 X509Certificate.decodeFromDer(it.encoded)
-            }.dropRootCaIfNeeded()
+            }
+            .dropRootCaIfNeeded()
             .toNonEmptyListOrThrow()
 
     return JwsSigner(signer, certificateChain)
 }
 
 private fun List<X509Certificate>.dropRootCaIfNeeded(): List<X509Certificate> =
-    if (size > 1 && last().isSelfSigned())
-        dropLast(1)
-    else
-        this
+    if (size > 1 && last().isSelfSigned()) dropLast(1) else this
 
-private fun X509Certificate.isSelfSigned(): Boolean = tbsCertificate.issuerName == tbsCertificate.subjectName
+private fun X509Certificate.isSelfSigned(): Boolean =
+    tbsCertificate.issuerName == tbsCertificate.subjectName

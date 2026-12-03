@@ -24,8 +24,7 @@ import kotlin.test.assertEquals
 
 internal class MainTest : WalletProviderTest() {
     @Test
-    fun `verify wallet provider application loads`(httpClient: HttpClient) =
-        runTestWithRealTime {
-            assertEquals(HttpStatusCode.OK, httpClient.get("/swagger").status)
-        }
+    fun `verify wallet provider application loads`(httpClient: HttpClient) = runTestWithRealTime {
+        assertEquals(HttpStatusCode.OK, httpClient.get("/swagger").status)
+    }
 }

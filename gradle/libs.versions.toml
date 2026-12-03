@@ -11,7 +11,6 @@ arrow = "2.3.0.1"
 warden-makoto = "1.2.0"
 hoplite = "3.0.7"
 spotless = "8.12.0"
-ktlint = "1.8.0"
 indispensable = "3.26.0"
 supreme = "0.16.0"
 jib = "3.5.5"
@@ -28,6 +27,7 @@ testcontainers = "2.0.5"
 jdbc-mysql = "26.10.0"
 reactor = "2026.0.0"
 uri-kmp = "0.0.21"
+ktfmt = "0.65.1"
 
 [libraries]
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }

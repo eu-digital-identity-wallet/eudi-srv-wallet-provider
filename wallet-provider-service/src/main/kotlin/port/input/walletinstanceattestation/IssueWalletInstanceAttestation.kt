@@ -37,14 +37,16 @@ import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.Platf
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.ValidatePlatformKeyAttestation
 import eu.europa.ec.eudi.walletprovider.port.output.tokenstatuslist.AllocateStatusListToken
 import eu.europa.ec.eudi.walletprovider.port.output.tokenstatuslist.StatusList
-import kotlinx.serialization.Required
-import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.serialization.Required
+import kotlinx.serialization.Serializable
 
 internal fun interface IssueWalletInstanceAttestation {
     context(_: Raise<WalletInstanceAttestationIssuanceFailure>)
-    suspend operator fun invoke(request: WalletInstanceAttestationIssuanceRequest): WalletInstanceAttestation
+    suspend operator fun invoke(
+        request: WalletInstanceAttestationIssuanceRequest,
+    ): WalletInstanceAttestation
 }
 
 internal sealed interface WalletInstanceAttestationIssuanceRequest {
@@ -52,7 +54,8 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
     val walletMetadata: WalletMetadata?
     val preferredClientStatusPeriod: Duration?
 
-    sealed interface PlatformKeyAttestation<out PlatformKeyAttestation : Attestation> : WalletInstanceAttestationIssuanceRequest {
+    sealed interface PlatformKeyAttestation<out PlatformKeyAttestation : Attestation> :
+        WalletInstanceAttestationIssuanceRequest {
         val platformKeyAttestation: PlatformKeyAttestation
         val challenge: ByteArray
 
@@ -62,7 +65,8 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
             @Required override val challenge: Base64UrlSafeByteArray,
             @Serializable(
                 with = NonEmptyListSerializer::class,
-            ) override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
+            )
+            override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
             override val walletMetadata: WalletMetadata? = null,
             override val preferredClientStatusPeriod: SecondsDuration? = null,
         ) : PlatformKeyAttestation<AndroidKeystoreAttestation> {
@@ -90,7 +94,8 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
             @Required override val challenge: Base64UrlSafeByteArray,
             @Serializable(
                 with = NonEmptyListSerializer::class,
-            ) override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
+            )
+            override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
             override val walletMetadata: WalletMetadata? = null,
             override val preferredClientStatusPeriod: SecondsDuration? = null,
         ) : PlatformKeyAttestation<IosHomebrewAttestation> {
@@ -116,7 +121,8 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
     @Serializable
     data class Jwk(
         val jwk: JsonWebKeyECCryptoPublicKey,
-        @Serializable(with = NonEmptyListSerializer::class) override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
+        @Serializable(with = NonEmptyListSerializer::class)
+        override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
         override val walletMetadata: WalletMetadata? = null,
         override val preferredClientStatusPeriod: SecondsDuration? = null,
     ) : WalletInstanceAttestationIssuanceRequest
@@ -156,7 +162,8 @@ internal value class WalletInstanceAttestationValidity(
     override fun toString(): String = value.toString()
 
     companion object {
-        val Default: WalletInstanceAttestationValidity = WalletInstanceAttestationValidity(5.minutes)
+        val Default: WalletInstanceAttestationValidity =
+            WalletInstanceAttestationValidity(5.minutes)
     }
 }
 
@@ -196,15 +203,23 @@ internal fun IssueWalletInstanceAttestation(
         val platformAttestedKey =
             when (request) {
                 is WalletInstanceAttestationIssuanceRequest.PlatformKeyAttestation<*> -> {
-                    withError({ WalletInstanceAttestationIssuanceFailure.InvalidChallenge(it.error, it.cause) }) {
+                    withError({
+                        WalletInstanceAttestationIssuanceFailure.InvalidChallenge(
+                            it.error,
+                            it.cause,
+                        )
+                    }) {
                         validateChallenge(request.challenge, clock.now())
                     }
 
-                    withError({ WalletInstanceAttestationIssuanceFailure.InvalidPlatformKeyAttestation(it) }) {
+                    withError({
+                        WalletInstanceAttestationIssuanceFailure.InvalidPlatformKeyAttestation(it)
+                    }) {
                         validatePlatformKeyAttestation(
-                            request.platformKeyAttestation,
-                            request.challenge,
-                        ).publicKey
+                                request.platformKeyAttestation,
+                                request.challenge,
+                            )
+                            .publicKey
                     }
                 }
 
@@ -215,18 +230,24 @@ internal fun IssueWalletInstanceAttestation(
 
         val platformAttestedKeyCurve = platformAttestedKey.curve
         ensure(platformAttestedKeyCurve in TS3.ALLOWED_SIGNATURE_ALGORITHMS.map { it.ecCurve }) {
-            WalletInstanceAttestationIssuanceFailure.UnsupportedPlatformAttestedKeyCurve(platformAttestedKeyCurve)
+            WalletInstanceAttestationIssuanceFailure.UnsupportedPlatformAttestedKeyCurve(
+                platformAttestedKeyCurve,
+            )
         }
 
         val issuedAt = clock.now()
         val expiresAt = issuedAt + validity.value
-        val clientStatus =
-            run {
-                val clientStatusPeriod = maxOf(request.preferredClientStatusPeriod ?: Duration.ZERO, clientStatusValidity.value)
-                val clientStatusExpiresAt = issuedAt + clientStatusPeriod
-                val statusListToken = allocateStatusListToken(StatusList.WalletInstanceAttestation, clientStatusExpiresAt)
-                ClientStatus(Status(statusListToken), clientStatusExpiresAt)
-            }
+        val clientStatus = run {
+            val clientStatusPeriod =
+                maxOf(
+                    request.preferredClientStatusPeriod ?: Duration.ZERO,
+                    clientStatusValidity.value,
+                )
+            val clientStatusExpiresAt = issuedAt + clientStatusPeriod
+            val statusListToken =
+                allocateStatusListToken(StatusList.WalletInstanceAttestation, clientStatusExpiresAt)
+            ClientStatus(Status(statusListToken), clientStatusExpiresAt)
+        }
 
         val walletInstanceAttestation =
             WalletInstanceAttestationClaims(

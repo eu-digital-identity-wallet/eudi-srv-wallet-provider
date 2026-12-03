@@ -16,7 +16,8 @@
 package eu.europa.ec.eudi.walletprovider.domain.specification
 
 /**
- * [OpenID for Verifiable Credential Issuance 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html)
+ * [OpenID for Verifiable Credential Issuance
+ * 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html)
  */
 internal object OpenId4VCI {
     const val KEY_ATTESTATION_JWT_TYPE: String = "key-attestation+jwt"
@@ -32,7 +33,8 @@ internal object OpenId4VCI {
 
     const val ATTACK_POTENTIAL_RESISTANCE_ISO_18045_HIGH: String = "iso_18045_high"
     const val ATTACK_POTENTIAL_RESISTANCE_ISO_18045_MODERATE: String = "iso_18045_moderate"
-    const val ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC: String = "iso_18045_enhanced-basic"
+    const val ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC: String =
+        "iso_18045_enhanced-basic"
     const val ATTACK_POTENTIAL_RESISTANCE_ISO_18045_BASIC: String = "iso_18045_basic"
 
     const val PROOF_SIGNING_ALGORITHMS_SUPPORTED: String = "proof_signing_alg_values_supported"

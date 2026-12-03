@@ -40,7 +40,8 @@ private data class ChallengeResponse(
 ) {
     constructor(challenge: Challenge) : this(challenge.value)
 
-    override fun equals(other: Any?): Boolean = other is ChallengeResponse && other.challenge.contentEquals(challenge)
+    override fun equals(other: Any?): Boolean =
+        other is ChallengeResponse && other.challenge.contentEquals(challenge)
 
     override fun hashCode(): Int = challenge.contentHashCode()
 }

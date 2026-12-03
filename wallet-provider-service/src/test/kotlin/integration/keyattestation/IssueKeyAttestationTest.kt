@@ -34,13 +34,13 @@ import io.ktor.client.plugins.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.test.dispatcher.*
-import kotlinx.coroutines.test.TestResult
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.test.TestResult
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 internal class IssueKeyAttestationTest : WalletProviderTest() {
     @Test
@@ -73,15 +73,22 @@ internal class IssueKeyAttestationTest : WalletProviderTest() {
         clock: Clock,
         config: WalletProviderConfiguration,
     ) {
-        val preferredKeyStorageStatusPeriod = config.keyAttestation.keyStorageStatusValidity.value - 5.days
-        check(preferredKeyStorageStatusPeriod.isPositive()) { "preferredKeyStorageStatusPeriod can't be negative" }
+        val preferredKeyStorageStatusPeriod =
+            config.keyAttestation.keyStorageStatusValidity.value - 5.days
+        check(preferredKeyStorageStatusPeriod.isPositive()) {
+            "preferredKeyStorageStatusPeriod can't be negative"
+        }
 
-        httpClient.runKeyAttestationTestCase(preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod) {
+        httpClient.runKeyAttestationTestCase(
+            preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod,
+        ) {
             val now = clock.now()
             val keyStorageStatusValidity: Duration = it.payload.keyStorageStatus.exp - now
 
             assertTrue(keyStorageStatusValidity > preferredKeyStorageStatusPeriod)
-            assertTrue(keyStorageStatusValidity <= config.keyAttestation.keyStorageStatusValidity.value)
+            assertTrue(
+                keyStorageStatusValidity <= config.keyAttestation.keyStorageStatusValidity.value,
+            )
         }
     }
 
@@ -91,14 +98,19 @@ internal class IssueKeyAttestationTest : WalletProviderTest() {
         clock: Clock,
         config: WalletProviderConfiguration,
     ) {
-        val preferredKeyStorageStatusPeriod = config.keyAttestation.keyStorageStatusValidity.value + 5.days
+        val preferredKeyStorageStatusPeriod =
+            config.keyAttestation.keyStorageStatusValidity.value + 5.days
 
-        httpClient.runKeyAttestationTestCase(preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod) {
+        httpClient.runKeyAttestationTestCase(
+            preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod,
+        ) {
             val now = clock.now()
             val keyStorageStatusValidity: Duration = it.payload.keyStorageStatus.exp - now
 
             assertTrue(keyStorageStatusValidity <= preferredKeyStorageStatusPeriod)
-            assertTrue(keyStorageStatusValidity > config.keyAttestation.keyStorageStatusValidity.value)
+            assertTrue(
+                keyStorageStatusValidity > config.keyAttestation.keyStorageStatusValidity.value,
+            )
         }
     }
 }
@@ -107,36 +119,37 @@ private fun HttpClient.runKeyAttestationTestCase(
     nonce: Nonce? = null,
     preferredKeyStorageStatusPeriod: Duration? = null,
     assertions: suspend (KeyAttestation) -> Unit,
-): TestResult =
-    runTestWithRealTime {
-        val request =
-            JwkSet(
-                nonce = nonce,
-                jwkSet =
-                    JsonWebKeySet(
-                        keys =
-                            nonEmptyListOf(
-                                EphemeralKey {
-                                    ec {
-                                        curve = ECCurve.SECP_256_R_1
-                                    }
-                                }.getOrThrow()
-                                    .publicKey as CryptoPublicKey.EC,
-                            ),
-                    ),
-                preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod,
-            )
+): TestResult = runTestWithRealTime {
+    val request =
+        JwkSet(
+            nonce = nonce,
+            jwkSet =
+                JsonWebKeySet(
+                    keys =
+                        nonEmptyListOf(
+                            EphemeralKey {
+                                ec {
+                                    curve = ECCurve.SECP_256_R_1
+                                }
+                            }
+                                .getOrThrow()
+                                .publicKey as CryptoPublicKey.EC,
+                        ),
+                ),
+            preferredKeyStorageStatusPeriod = preferredKeyStorageStatusPeriod,
+        )
 
-        val response =
-            post("/key-attestation/jwk-set") {
+    val response =
+        post("/key-attestation/jwk-set") {
                 expectSuccess = true
 
                 contentType(ContentType.Application.Json)
                 accept(ContentType.Application.Json)
                 setBody(request)
-            }.body<JsonObject>()
+            }
+            .body<JsonObject>()
 
-        val serializedKeyAttestation = assertIs<JsonPrimitive>(response["keyAttestation"]).content
-        val keyAttestation = JwsCompactTyped<KeyAttestationClaims>(serializedKeyAttestation)
-        assertions(keyAttestation)
-    }
+    val serializedKeyAttestation = assertIs<JsonPrimitive>(response["keyAttestation"]).content
+    val keyAttestation = JwsCompactTyped<KeyAttestationClaims>(serializedKeyAttestation)
+    assertions(keyAttestation)
+}

@@ -15,14 +15,13 @@
  */
 package eu.europa.ec.eudi.walletprovider.domain.specification
 
-/**
- * [OAuth 2.0 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728.html)
- */
+/** [OAuth 2.0 Protected Resource Metadata](https://www.rfc-editor.org/rfc/rfc9728.html) */
 internal object RFC9728 {
     const val WELL_KNOWN_URI_SUFFIX: String = "/.well-known/oauth-protected-resource"
 
     const val RESOURCE: String = "resource"
     const val JWKS_URI: String = "jwks_uri"
     const val RESOURCE_NAME: String = "resource_name"
-    const val RESOURCE_SIGNING_ALGORITHMS_SUPPORTED: String = "resource_signing_alg_values_supported"
+    const val RESOURCE_SIGNING_ALGORITHMS_SUPPORTED: String =
+        "resource_signing_alg_values_supported"
 }

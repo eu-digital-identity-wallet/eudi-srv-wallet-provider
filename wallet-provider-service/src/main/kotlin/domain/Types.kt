@@ -29,20 +29,17 @@ import eu.europa.ec.eudi.walletprovider.adapter.output.serialization.DurationSec
 import eu.europa.ec.eudi.walletprovider.adapter.output.serialization.ECCryptoPublicKeyJsonWebKeySerializer
 import eu.europa.ec.eudi.walletprovider.domain.specification.RFC7517
 import eu.europa.ec.eudi.walletprovider.domain.specification.RFC7800
+import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
-import kotlin.time.Duration
-import kotlin.time.Instant
 
 internal typealias Base64UrlSafeByteArray =
-    @Serializable(with = ByteArrayBase64UrlSerializer::class)
-    ByteArray
+    @Serializable(with = ByteArrayBase64UrlSerializer::class) ByteArray
 
-internal typealias EpochSecondsInstant =
-    @Serializable(with = InstantLongSerializer::class)
-    Instant
+internal typealias EpochSecondsInstant = @Serializable(with = InstantLongSerializer::class) Instant
 
 @JvmInline
 @Serializable
@@ -66,7 +63,9 @@ internal value class Issuer(
     val value: Url,
 ) {
     init {
-        require(value.toString().substringAfter(delimiter = "#", missingDelimiterValue = "").isEmpty())
+        require(
+            value.toString().substringAfter(delimiter = "#", missingDelimiterValue = "").isEmpty(),
+        )
     }
 
     companion object {
@@ -78,9 +77,7 @@ internal typealias Name = NonBlankString
 
 internal typealias JwtType = NonBlankString
 
-internal typealias SecondsDuration =
-    @Serializable(with = DurationSecondsSerializer::class)
-    Duration
+internal typealias SecondsDuration = @Serializable(with = DurationSecondsSerializer::class) Duration
 
 @JvmInline
 internal value class PositiveDuration(
@@ -96,8 +93,7 @@ internal value class PositiveDuration(
 internal typealias CertificationInformation = JsonElement
 
 internal typealias JsonWebKeyECCryptoPublicKey =
-    @Serializable(with = ECCryptoPublicKeyJsonWebKeySerializer::class)
-    CryptoPublicKey.EC
+    @Serializable(with = ECCryptoPublicKeyJsonWebKeySerializer::class) CryptoPublicKey.EC
 
 @Serializable
 internal data class JsonWebKeySet(

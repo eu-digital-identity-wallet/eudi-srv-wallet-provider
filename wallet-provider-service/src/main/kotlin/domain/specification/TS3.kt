@@ -23,17 +23,17 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 /**
- * [Specification of Wallet Unit Attestations (WUA) used in issuance of PID and Attestations](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/blob/main/docs/technical-specifications/ts3-wallet-unit-attestation.md)
+ * [Specification of Wallet Unit Attestations (WUA) used in issuance of PID and
+ * Attestations](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/blob/main/docs/technical-specifications/ts3-wallet-unit-attestation.md)
  */
 internal object TS3 {
     const val WALLET_VERSION: String = "wallet_version"
-    const val WALLET_SOLUTION_CERTIFICATION_INFORMATION: String = "wallet_solution_certification_information"
+    const val WALLET_SOLUTION_CERTIFICATION_INFORMATION: String =
+        "wallet_solution_certification_information"
     const val CLIENT_STATUS: String = "client_status"
     const val KEY_STORAGE_STATUS: String = "key_storage_status"
     val ALLOWED_SIGNATURE_ALGORITHMS: NonEmptySet<JwsAlgorithm.Signature.EC> =
-        JwsAlgorithm.Signature.EC
-            .entries
-            .toNonEmptySetOrThrow()
+        JwsAlgorithm.Signature.EC.entries.toNonEmptySetOrThrow()
     val MIN_KEY_ATTESTATION_VALIDITY: Duration = 31.days
     val MAX_WALLET_INSTANCE_ATTESTATION_VALIDITY: Duration = 24.hours
 }

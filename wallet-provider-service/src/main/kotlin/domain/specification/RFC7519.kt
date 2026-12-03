@@ -15,9 +15,7 @@
  */
 package eu.europa.ec.eudi.walletprovider.domain.specification
 
-/**
- * [JSON Web Token (JWT)](https://www.rfc-editor.org/info/rfc7519/)
- */
+/** [JSON Web Token (JWT)](https://www.rfc-editor.org/info/rfc7519/) */
 internal object RFC7519 {
     const val ISSUER: String = "iss"
     const val SUBJECT: String = "sub"

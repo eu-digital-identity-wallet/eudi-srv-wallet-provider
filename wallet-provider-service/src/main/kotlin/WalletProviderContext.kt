@@ -15,7 +15,6 @@
  */
 package eu.europa.ec.eudi.walletprovider
 
-import arrow.core.right
 import at.asitplus.attestation.NoopAttestationService
 import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.adapter.output.challenge.ValidateChallenge
@@ -53,7 +52,8 @@ import org.jetbrains.exposed.v1.r2dbc.transactions.TransactionManager
 import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import org.slf4j.LoggerFactory
 
-internal class WalletProviderContext private constructor(
+internal class WalletProviderContext
+private constructor(
     val clock: Clock,
     val generateChallenge: GenerateChallenge,
     val issueWalletInstanceAttestation: IssueWalletInstanceAttestation,
@@ -72,17 +72,24 @@ internal class WalletProviderContext private constructor(
         ): WalletProviderContext {
             val database =
                 resource({ R2dbcDatabase(config.database) }) {
-                    TransactionManager.closeAndUnregister(it)
-                }.also {
-                    it.ensureSchemaIsUpToDate()
-                }
+                        TransactionManager.closeAndUnregister(it)
+                    }
+                    .also {
+                        it.ensureSchemaIsUpToDate()
+                    }
             val runInTransaction = RunInTransaction(database)
             val challengeRepository = ChallengeRepository(database.forUpdateOption)
 
             val signer = JwsSigner(config.signingKey)
 
             val generateChallenge =
-                GenerateChallengeLive(clock, config.challenge.length, config.challenge.validity, runInTransaction, challengeRepository)
+                GenerateChallengeLive(
+                    clock,
+                    config.challenge.length,
+                    config.challenge.validity,
+                    runInTransaction,
+                    challengeRepository,
+                )
 
             val validateChallenge =
                 if (null != config.platformKeyAttestationValidation) {
@@ -100,7 +107,8 @@ internal class WalletProviderContext private constructor(
                     MakotoAttestationService(config.platformKeyAttestationValidation, clock)
                 }
 
-            val validatePlatformKeyAttestation = ValidatePlatformKeyAttestation(makotoAttestationService)
+            val validatePlatformKeyAttestation =
+                ValidatePlatformKeyAttestation(makotoAttestationService)
 
             val allocateStatusListToken =
                 AllocateStatusListToken(
@@ -109,8 +117,10 @@ internal class WalletProviderContext private constructor(
                     config.tokenStatusListService.serviceUrl,
                     ApiKey(config.tokenStatusListService.apiKey.value),
                     country = config.tokenStatusListService.country,
-                    walletInstantAttestationStatusList = config.tokenStatusListService.walletInstanceAttestationStatusList,
-                    keyAttestationStatusList = config.tokenStatusListService.keyAttestationStatusList,
+                    walletInstantAttestationStatusList =
+                        config.tokenStatusListService.walletInstanceAttestationStatusList,
+                    keyAttestationStatusList =
+                        config.tokenStatusListService.keyAttestationStatusList,
                 )
 
             val issueWalletInstanceAttestation =
@@ -188,4 +198,6 @@ private suspend fun R2dbcDatabase.ensureSchemaIsUpToDate() {
     }
 }
 
-internal operator fun <T> WalletProviderContext.invoke(block: context(WalletProviderContext) () -> T): T = block(this)
+internal operator fun <T> WalletProviderContext.invoke(
+    block: context(WalletProviderContext) () -> T,
+): T = block(this)

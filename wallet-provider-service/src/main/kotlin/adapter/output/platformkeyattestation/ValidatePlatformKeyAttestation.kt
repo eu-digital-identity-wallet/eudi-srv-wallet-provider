@@ -18,41 +18,41 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.platformkeyattestation
 import arrow.core.raise.context.ensure
 import arrow.core.raise.context.raise
 import at.asitplus.attestation.AttestationResult
+import at.asitplus.attestation.AttestationService as MakotoAttestationService
 import at.asitplus.signum.indispensable.CryptoPublicKey
 import at.asitplus.signum.indispensable.toCryptoPublicKey
 import eu.europa.ec.eudi.walletprovider.domain.platformkeyattestation.PlatformAttestedKey
 import eu.europa.ec.eudi.walletprovider.domain.toNonBlankString
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.PlatformKeyAttestationValidationFailure
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.ValidatePlatformKeyAttestation
-import at.asitplus.attestation.AttestationService as MakotoAttestationService
 
-internal fun ValidatePlatformKeyAttestation(makotoAttestationService: MakotoAttestationService): ValidatePlatformKeyAttestation =
+internal fun ValidatePlatformKeyAttestation(
+    makotoAttestationService: MakotoAttestationService,
+): ValidatePlatformKeyAttestation =
     ValidatePlatformKeyAttestation { unvalidatedKeyAttestation, challenge ->
-        val verificationResult = makotoAttestationService.verifyKeyAttestation(unvalidatedKeyAttestation, challenge)
+        val verificationResult =
+            makotoAttestationService.verifyKeyAttestation(unvalidatedKeyAttestation, challenge)
 
         ensure(verificationResult.isSuccess) {
             val errorDetails = verificationResult.details as AttestationResult.Error
             val error = errorDetails.explanation.toNonBlankString()
 
-            PlatformKeyAttestationValidationFailure
-                .InvalidPlatformKeyAttestation(
-                    error,
-                    errorDetails.cause,
-                )
+            PlatformKeyAttestationValidationFailure.InvalidPlatformKeyAttestation(
+                error,
+                errorDetails.cause,
+            )
         }
 
         val publicKey = checkNotNull(verificationResult.attestedPublicKey)
         val cryptoPublicKey =
-            publicKey
-                .toCryptoPublicKey()
-                .getOrElse {
-                    raise(
-                        PlatformKeyAttestationValidationFailure.UnsupportedPlatformAttestedKey(
-                            "Attested PublicKey is not supported".toNonBlankString(),
-                            it,
-                        ),
-                    )
-                }
+            publicKey.toCryptoPublicKey().getOrElse {
+                raise(
+                    PlatformKeyAttestationValidationFailure.UnsupportedPlatformAttestedKey(
+                        "Attested PublicKey is not supported".toNonBlankString(),
+                        it,
+                    ),
+                )
+            }
         ensure(cryptoPublicKey is CryptoPublicKey.EC) {
             PlatformKeyAttestationValidationFailure.UnsupportedPlatformAttestedKey(
                 "Attested PublicKey is not an EC key".toNonBlankString(),

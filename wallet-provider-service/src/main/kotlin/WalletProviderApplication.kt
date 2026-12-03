@@ -28,17 +28,16 @@ internal object WalletProviderApplication {
     fun run(
         config: WalletProviderConfiguration,
         clock: Clock,
-    ): Unit =
-        SuspendApp {
-            resourceScope {
-                server(config.server) {
-                    WalletProviderModule.configure(
-                        config,
-                        clock,
-                        resource { HttpClient() },
-                    )
-                }
-                awaitCancellation()
+    ): Unit = SuspendApp {
+        resourceScope {
+            server(config.server) {
+                WalletProviderModule.configure(
+                    config,
+                    clock,
+                    resource { HttpClient() },
+                )
             }
+            awaitCancellation()
         }
+    }
 }

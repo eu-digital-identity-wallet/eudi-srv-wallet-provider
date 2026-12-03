@@ -32,20 +32,21 @@ import io.ktor.client.plugins.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.test.dispatcher.*
-import kotlinx.coroutines.test.TestResult
-import kotlinx.serialization.json.*
 import kotlin.test.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlinx.coroutines.test.TestResult
+import kotlinx.serialization.json.*
 
 internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     @Test
-    fun `wallet instance attestation includes wallet metadata when provided as object`(httpClient: HttpClient) {
-        val walletMetadata =
-            buildJsonObject {
-                put("device_id", "ABC123")
-                put("app_version", "1.2.3")
-            }
+    fun `wallet instance attestation includes wallet metadata when provided as object`(
+        httpClient: HttpClient,
+    ) {
+        val walletMetadata = buildJsonObject {
+            put("device_id", "ABC123")
+            put("app_version", "1.2.3")
+        }
 
         httpClient.runWalletInstanceAttestationTestCase(walletMetadata = walletMetadata) {
             val signedWalletMetadata = assertNotNull(it.payload.walletMetadata)
@@ -54,13 +55,14 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     }
 
     @Test
-    fun `wallet instance attestation includes wallet metadata when provided as array`(httpClient: HttpClient) {
-        val walletMetadata =
-            buildJsonArray {
-                add("tag1")
-                add("tag2")
-                add("tag3")
-            }
+    fun `wallet instance attestation includes wallet metadata when provided as array`(
+        httpClient: HttpClient,
+    ) {
+        val walletMetadata = buildJsonArray {
+            add("tag1")
+            add("tag2")
+            add("tag3")
+        }
 
         httpClient.runWalletInstanceAttestationTestCase(walletMetadata = walletMetadata) {
             val signedWalletMetadata = assertNotNull(it.payload.walletMetadata)
@@ -69,7 +71,9 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     }
 
     @Test
-    fun `wallet instance attestation includes wallet metadata when provided as primitive`(httpClient: HttpClient) {
+    fun `wallet instance attestation includes wallet metadata when provided as primitive`(
+        httpClient: HttpClient,
+    ) {
         val walletMetadata = JsonPrimitive("simple-string-value")
 
         httpClient.runWalletInstanceAttestationTestCase(walletMetadata = walletMetadata) {
@@ -79,7 +83,9 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     }
 
     @Test
-    fun `wallet instance attestation works without wallet metadata for backward compatibility`(httpClient: HttpClient) =
+    fun `wallet instance attestation works without wallet metadata for backward compatibility`(
+        httpClient: HttpClient,
+    ) =
         httpClient.runWalletInstanceAttestationTestCase(walletMetadata = null) {
             assertNull(it.payload.walletMetadata)
         }
@@ -92,7 +98,9 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     ) = httpClient.runWalletInstanceAttestationTestCase {
         val now = clock.now()
         val clientStatusValidity: Duration = it.payload.clientStatus.expiresAt - now
-        assertTrue(clientStatusValidity <= config.walletInstanceAttestation.clientStatusValidity.value)
+        assertTrue(
+            clientStatusValidity <= config.walletInstanceAttestation.clientStatusValidity.value,
+        )
     }
 
     @Test
@@ -101,14 +109,21 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
         clock: Clock,
         config: WalletProviderConfiguration,
     ) {
-        val preferredClientStatusPeriod = config.walletInstanceAttestation.clientStatusValidity.value - 5.days
-        check(preferredClientStatusPeriod.isPositive()) { "preferredClientStatusPeriod can't be negative" }
+        val preferredClientStatusPeriod =
+            config.walletInstanceAttestation.clientStatusValidity.value - 5.days
+        check(preferredClientStatusPeriod.isPositive()) {
+            "preferredClientStatusPeriod can't be negative"
+        }
 
-        httpClient.runWalletInstanceAttestationTestCase(preferredClientStatusPeriod = preferredClientStatusPeriod) {
+        httpClient.runWalletInstanceAttestationTestCase(
+            preferredClientStatusPeriod = preferredClientStatusPeriod,
+        ) {
             val now = clock.now()
             val clientStatusValidity: Duration = it.payload.clientStatus.expiresAt - now
             assertTrue(clientStatusValidity > preferredClientStatusPeriod)
-            assertTrue(clientStatusValidity <= config.walletInstanceAttestation.clientStatusValidity.value)
+            assertTrue(
+                clientStatusValidity <= config.walletInstanceAttestation.clientStatusValidity.value,
+            )
         }
     }
 
@@ -118,13 +133,18 @@ internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
         clock: Clock,
         config: WalletProviderConfiguration,
     ) {
-        val preferredClientStatusPeriod = config.walletInstanceAttestation.clientStatusValidity.value + 5.days
+        val preferredClientStatusPeriod =
+            config.walletInstanceAttestation.clientStatusValidity.value + 5.days
 
-        httpClient.runWalletInstanceAttestationTestCase(preferredClientStatusPeriod = preferredClientStatusPeriod) {
+        httpClient.runWalletInstanceAttestationTestCase(
+            preferredClientStatusPeriod = preferredClientStatusPeriod,
+        ) {
             val now = clock.now()
             val clientStatusValidity: Duration = it.payload.clientStatus.expiresAt - now
             assertTrue(clientStatusValidity <= preferredClientStatusPeriod)
-            assertTrue(clientStatusValidity > config.walletInstanceAttestation.clientStatusValidity.value)
+            assertTrue(
+                clientStatusValidity > config.walletInstanceAttestation.clientStatusValidity.value,
+            )
         }
     }
 }
@@ -133,31 +153,33 @@ private fun HttpClient.runWalletInstanceAttestationTestCase(
     walletMetadata: WalletMetadata? = null,
     preferredClientStatusPeriod: Duration? = null,
     assertions: suspend (WalletInstanceAttestation) -> Unit,
-): TestResult =
-    runTestWithRealTime {
-        val request =
-            Jwk(
-                jwk =
-                    EphemeralKey {
-                        ec {
-                            curve = ECCurve.SECP_256_R_1
-                        }
-                    }.getOrThrow()
-                        .publicKey as CryptoPublicKey.EC,
-                walletMetadata = walletMetadata,
-                preferredClientStatusPeriod = preferredClientStatusPeriod,
-            )
+): TestResult = runTestWithRealTime {
+    val request =
+        Jwk(
+            jwk = EphemeralKey {
+                    ec {
+                        curve = ECCurve.SECP_256_R_1
+                    }
+                }
+                    .getOrThrow()
+                    .publicKey as CryptoPublicKey.EC,
+            walletMetadata = walletMetadata,
+            preferredClientStatusPeriod = preferredClientStatusPeriod,
+        )
 
-        val response =
-            post("/wallet-instance-attestation/jwk") {
+    val response =
+        post("/wallet-instance-attestation/jwk") {
                 expectSuccess = true
 
                 contentType(ContentType.Application.Json)
                 accept(ContentType.Application.Json)
                 setBody(request)
-            }.body<JsonObject>()
+            }
+            .body<JsonObject>()
 
-        val serializedWalletInstanceAttestation = assertIs<JsonPrimitive>(response["walletInstanceAttestation"]).content
-        val walletInstanceAttestation = JwsCompactTyped<WalletInstanceAttestationClaims>(serializedWalletInstanceAttestation)
-        assertions(walletInstanceAttestation)
-    }
+    val serializedWalletInstanceAttestation =
+        assertIs<JsonPrimitive>(response["walletInstanceAttestation"]).content
+    val walletInstanceAttestation =
+        JwsCompactTyped<WalletInstanceAttestationClaims>(serializedWalletInstanceAttestation)
+    assertions(walletInstanceAttestation)
+}

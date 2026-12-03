@@ -18,17 +18,18 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.serialization
 import at.asitplus.signum.indispensable.CryptoPublicKey
 import at.asitplus.signum.indispensable.josef.JsonWebKey
 import at.asitplus.signum.indispensable.josef.toJsonWebKey
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 internal object DurationSecondsSerializer : KSerializer<Duration> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("DurationSecondsSerializer", PrimitiveKind.LONG)
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("DurationSecondsSerializer", PrimitiveKind.LONG)
 
     override fun serialize(
         encoder: Encoder,
@@ -43,7 +44,8 @@ internal object DurationSecondsSerializer : KSerializer<Duration> {
 internal object ECCryptoPublicKeyJsonWebKeySerializer : KSerializer<CryptoPublicKey.EC> {
     private val serializer = JsonWebKey.serializer()
 
-    override val descriptor: SerialDescriptor = SerialDescriptor("ECCryptoPublicKeyJsonWebKey", serializer.descriptor)
+    override val descriptor: SerialDescriptor =
+        SerialDescriptor("ECCryptoPublicKeyJsonWebKey", serializer.descriptor)
 
     override fun serialize(
         encoder: Encoder,
@@ -53,8 +55,6 @@ internal object ECCryptoPublicKeyJsonWebKeySerializer : KSerializer<CryptoPublic
     }
 
     override fun deserialize(decoder: Decoder): CryptoPublicKey.EC =
-        decoder
-            .decodeSerializableValue(serializer)
-            .toCryptoPublicKey()
-            .getOrThrow() as CryptoPublicKey.EC
+        decoder.decodeSerializableValue(serializer).toCryptoPublicKey().getOrThrow()
+            as CryptoPublicKey.EC
 }

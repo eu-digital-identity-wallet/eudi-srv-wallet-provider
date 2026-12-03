@@ -23,6 +23,8 @@ internal data class PlatformAttestedKey(
     val attestationResult: AttestationResult,
 ) {
     init {
-        require(attestationResult !is AttestationResult.Error) { "attestationResult cannot be Error" }
+        require(attestationResult !is AttestationResult.Error) {
+            "attestationResult cannot be Error"
+        }
     }
 }

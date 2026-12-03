@@ -17,6 +17,7 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge
 
 import eu.europa.ec.eudi.walletprovider.domain.challenge.Challenge
 import eu.europa.ec.eudi.walletprovider.domain.challenge.ChallengeRepository
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import org.jetbrains.exposed.v1.core.Column
@@ -26,10 +27,10 @@ import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.datetime.timestamp
 import org.jetbrains.exposed.v1.r2dbc.insert
 import org.jetbrains.exposed.v1.r2dbc.selectAll
-import kotlin.time.Instant
 
 internal object Challenges : ULongIdTable(name = "challenges", columnName = "id") {
-    val value: Column<ByteArray> = binary("value", Challenge.MAX_LENGTH).uniqueIndex("challenges_value_unique_idx")
+    val value: Column<ByteArray> =
+        binary("value", Challenge.MAX_LENGTH).uniqueIndex("challenges_value_unique_idx")
     val createdAt: Column<Instant> = timestamp("created_at")
     val expiresAt: Column<Instant> = timestamp("expires_at")
     val unused: Column<Boolean> = bool("unused")
@@ -47,8 +48,7 @@ internal fun ChallengeRepository(forUpdateOption: ForUpdateOption): ChallengeRep
         }
 
         override suspend fun findByValueAndLock(value: ByteArray): Challenge? =
-            Challenges
-                .selectAll()
+            Challenges.selectAll()
                 .forUpdate(forUpdateOption)
                 .where { Challenges.value.eq(value) }
                 .map {
@@ -58,5 +58,6 @@ internal fun ChallengeRepository(forUpdateOption: ForUpdateOption): ChallengeRep
                         expiresAt = it[Challenges.expiresAt],
                         it[Challenges.unused],
                     )
-                }.firstOrNull()
+                }
+                .firstOrNull()
     }

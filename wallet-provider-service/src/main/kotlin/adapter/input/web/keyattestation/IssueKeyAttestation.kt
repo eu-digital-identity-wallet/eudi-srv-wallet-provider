@@ -52,7 +52,8 @@ internal fun Route.issueKeyAttestation() {
 }
 
 context(context: WalletProviderContext)
-private suspend inline fun <reified T : KeyAttestationIssuanceRequest> RoutingContext.issueKeyAttestation() {
+private suspend inline fun <reified T : KeyAttestationIssuanceRequest> RoutingContext
+    .issueKeyAttestation() {
     val request = call.receive<T>()
     KeyAttestationRoutes.logger.info("Received KeyAttestationIssuanceRequest: {}", request)
 
@@ -60,10 +61,11 @@ private suspend inline fun <reified T : KeyAttestationIssuanceRequest> RoutingCo
         val keyAttestation = context.issueKeyAttestation(request)
         KeyAttestationRoutes.logger.info("Successfully issued KeyAttestation: {}", keyAttestation)
         call.respond(HttpStatusCode.OK, keyAttestation.toKeyAttestationResponse())
-    }.getOrElse { failure ->
-        KeyAttestationRoutes.logger.warn(failure)
-        call.respond(HttpStatusCode.BadRequest, failure.toKeyAttestationErrorResponse())
     }
+        .getOrElse { failure ->
+            KeyAttestationRoutes.logger.warn(failure)
+            call.respond(HttpStatusCode.BadRequest, failure.toKeyAttestationErrorResponse())
+        }
 }
 
 private fun Logger.warn(failure: KeyAttestationIssuanceFailure) {
@@ -104,11 +106,15 @@ private fun Logger.warn(failure: KeyAttestationIssuanceFailure) {
         }
 
         KeyAttestationIssuanceFailure.NonUniquePlatformAttestedKeys -> {
-            warn("KeyAttestationIssuanceRequest validation failed, contains non-unique Platform Attested Keys")
+            warn(
+                "KeyAttestationIssuanceRequest validation failed, contains non-unique Platform Attested Keys",
+            )
         }
 
         is KeyAttestationIssuanceFailure.UnsupportedPlatformAttestedKeyCurve -> {
-            warn("KeyAttestationIssuanceRequest validation failed, Platform Attested Key Curve is not supported: ${failure.curve.name}")
+            warn(
+                "KeyAttestationIssuanceRequest validation failed, Platform Attested Key Curve is not supported: ${failure.curve.name}",
+            )
         }
     }
 }
@@ -120,35 +126,28 @@ private data class KeyAttestationResponse(
     constructor(keyAttestation: KeyAttestation) : this(keyAttestation.toString())
 }
 
-private fun KeyAttestation.toKeyAttestationResponse(): KeyAttestationResponse = KeyAttestationResponse(this)
+private fun KeyAttestation.toKeyAttestationResponse(): KeyAttestationResponse =
+    KeyAttestationResponse(this)
 
 @Serializable
 private enum class KeyAttestationError {
-    @SerialName("unsupported_signing_algorithms")
-    UnsupportedSigningAlgorithms,
-
-    @SerialName("invalid_challenge")
-    InvalidChallenge,
-
-    @SerialName("invalid_platform_key_attestation")
-    InvalidPlatformKeyAttestation,
-
-    @SerialName("unsupported_platform_attested_key")
-    UnsupportedPlatformAttestedKey,
-
-    @SerialName("non_unique_platform_attested_keys")
-    NonUniquePlatformAttestedKeys,
-
-    @SerialName("unsupported_platform_attested_key_curve")
-    UnsupportedPlatformAttestedKeyCurve,
+    @SerialName("unsupported_signing_algorithms") UnsupportedSigningAlgorithms,
+    @SerialName("invalid_challenge") InvalidChallenge,
+    @SerialName("invalid_platform_key_attestation") InvalidPlatformKeyAttestation,
+    @SerialName("unsupported_platform_attested_key") UnsupportedPlatformAttestedKey,
+    @SerialName("non_unique_platform_attested_keys") NonUniquePlatformAttestedKeys,
+    @SerialName("unsupported_platform_attested_key_curve") UnsupportedPlatformAttestedKeyCurve,
 }
 
 @Serializable
 private data class KeyAttestationErrorResponse(
-    @Required @Serializable(with = NonEmptyListSerializer::class) val errors: NonEmptyList<KeyAttestationError>,
+    @Required
+    @Serializable(with = NonEmptyListSerializer::class)
+    val errors: NonEmptyList<KeyAttestationError>,
 )
 
-private fun KeyAttestationIssuanceFailure.toKeyAttestationErrorResponse(): KeyAttestationErrorResponse =
+private fun KeyAttestationIssuanceFailure.toKeyAttestationErrorResponse():
+    KeyAttestationErrorResponse =
     when (this) {
         is KeyAttestationIssuanceFailure.UnsupportedSigningAlgorithms -> {
             nonEmptyListOf(KeyAttestationError.UnsupportedSigningAlgorithms)
@@ -170,7 +169,8 @@ private fun KeyAttestationIssuanceFailure.toKeyAttestationErrorResponse(): KeyAt
                             KeyAttestationError.UnsupportedPlatformAttestedKey
                         }
                     }
-                }.distinct()
+                }
+                .distinct()
         }
 
         KeyAttestationIssuanceFailure.NonUniquePlatformAttestedKeys -> {

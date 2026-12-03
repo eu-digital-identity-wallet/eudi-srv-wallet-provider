@@ -16,9 +16,11 @@
 package eu.europa.ec.eudi.walletprovider.domain.specification
 
 /**
- * [OAuth 2.0 Attestation-Based Client Authentication](https://www.ietf.org/archive/id/draft-ietf-oauth-attestation-based-client-auth-07.html)
+ * [OAuth 2.0 Attestation-Based Client
+ * Authentication](https://www.ietf.org/archive/id/draft-ietf-oauth-attestation-based-client-auth-07.html)
  */
 internal object AttestationBasedClientAuthentication {
     const val CLIENT_ATTESTATION_JWT_TYPE: String = "oauth-client-attestation+jwt"
-    const val CLIENT_ATTESTATION_SIGNING_ALGORITHMS_SUPPORTED: String = "client_attestation_signing_alg_values_supported"
+    const val CLIENT_ATTESTATION_SIGNING_ALGORITHMS_SUPPORTED: String =
+        "client_attestation_signing_alg_values_supported"
 }

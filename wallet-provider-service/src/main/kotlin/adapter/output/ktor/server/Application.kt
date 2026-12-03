@@ -44,8 +44,10 @@ internal suspend fun <A> resource(
 ): A = application.resource(acquire, release)
 
 @JvmName("applicationAutoClosableResource")
-internal suspend fun <A : AutoCloseable> Application.resource(acquire: suspend () -> A): A = resource(acquire) { it.close() }
+internal suspend fun <A : AutoCloseable> Application.resource(acquire: suspend () -> A): A =
+    resource(acquire) { it.close() }
 
 @JvmName("applicationContextAutoClosableResource")
 context(application: Application)
-internal suspend fun <A : AutoCloseable> resource(acquire: suspend () -> A): A = application.resource(acquire)
+internal suspend fun <A : AutoCloseable> resource(acquire: suspend () -> A): A =
+    application.resource(acquire)

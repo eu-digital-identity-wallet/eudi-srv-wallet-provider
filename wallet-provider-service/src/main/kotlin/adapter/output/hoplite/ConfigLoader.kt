@@ -21,17 +21,16 @@ import com.sksamuel.hoplite.decoder.Decoder
 import com.sksamuel.hoplite.fp.invalid
 import com.sksamuel.hoplite.fp.valid
 import eu.europa.ec.eudi.walletprovider.domain.CertificationInformation
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
+import kotlinx.serialization.json.JsonPrimitive
 
 internal fun <T : Any> ConfigLoader.Companion.loadConfigOrThrow(
     klass: KClass<T>,
     prefix: String? = null,
 ): T =
-    ConfigLoader
-        .builder()
+    ConfigLoader.builder()
         .addDecoder(Base64UrlSafeByteArrayDecoder())
         .addDecoder(CertificationInformationDecoder())
         .addDecoder(UrlDecoder())
@@ -39,8 +38,9 @@ internal fun <T : Any> ConfigLoader.Companion.loadConfigOrThrow(
         .build()
         .loadConfigOrThrow(klass, emptyList(), prefix)
 
-internal inline fun <reified T : Any> ConfigLoader.Companion.loadConfigOrThrow(prefix: String? = null): T =
-    loadConfigOrThrow(T::class, prefix)
+internal inline fun <reified T : Any> ConfigLoader.Companion.loadConfigOrThrow(
+    prefix: String? = null,
+): T = loadConfigOrThrow(T::class, prefix)
 
 private class Base64UrlSafeByteArrayDecoder : Decoder<ByteArray> {
     override fun supports(type: KType): Boolean = type.classifier == ByteArray::class
@@ -53,11 +53,12 @@ private class Base64UrlSafeByteArrayDecoder : Decoder<ByteArray> {
         when (node) {
             is StringNode -> {
                 runCatching {
-                    Base64.UrlSafe.decode(node.value)
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
+                        Base64.UrlSafe.decode(node.value)
+                    }
+                    .fold(
+                        { it.valid() },
+                        { ConfigFailure.DecodeError(node, type).invalid() },
+                    )
             }
 
             else -> {
@@ -77,11 +78,12 @@ private class CertificationInformationDecoder : Decoder<CertificationInformation
         when (node) {
             is StringNode -> {
                 runCatching {
-                    JsonPrimitive((node.value))
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
+                        JsonPrimitive((node.value))
+                    }
+                    .fold(
+                        { it.valid() },
+                        { ConfigFailure.DecodeError(node, type).invalid() },
+                    )
             }
 
             else -> {
@@ -101,11 +103,12 @@ private class UrlDecoder : Decoder<Url> {
         when (node) {
             is StringNode -> {
                 runCatching {
-                    Url.parse(node.value)
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
+                        Url.parse(node.value)
+                    }
+                    .fold(
+                        { it.valid() },
+                        { ConfigFailure.DecodeError(node, type).invalid() },
+                    )
             }
 
             else -> {
