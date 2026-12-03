@@ -18,6 +18,6 @@ package eu.europa.ec.eudi.walletprovider.domain.specification
 /**
  * [JSON Web Key (JWK)](https://www.rfc-editor.org/info/rfc7517/)
  */
-object RFC7517 {
+internal object RFC7517 {
     const val KEYS: String = "keys"
 }

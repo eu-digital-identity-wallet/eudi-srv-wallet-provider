@@ -26,7 +26,7 @@ import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.Platf
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.ValidatePlatformKeyAttestation
 import at.asitplus.attestation.AttestationService as MakotoAttestationService
 
-fun ValidatePlatformKeyAttestation(makotoAttestationService: MakotoAttestationService): ValidatePlatformKeyAttestation =
+internal fun ValidatePlatformKeyAttestation(makotoAttestationService: MakotoAttestationService): ValidatePlatformKeyAttestation =
     ValidatePlatformKeyAttestation { unvalidatedKeyAttestation, challenge ->
         val verificationResult = makotoAttestationService.verifyKeyAttestation(unvalidatedKeyAttestation, challenge)
 

@@ -18,10 +18,11 @@ package eu.europa.ec.eudi.walletprovider.adapter.input.web.walletinstanceattesta
 import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 internal object WalletInstanceAttestationRoutes {
-    internal val logger = LoggerFactory.getLogger(WalletInstanceAttestationRoutes::class.java)
+    val logger: Logger = LoggerFactory.getLogger(WalletInstanceAttestationRoutes::class.java)
 
     context(application: Application, context: WalletProviderContext)
     fun configure() {

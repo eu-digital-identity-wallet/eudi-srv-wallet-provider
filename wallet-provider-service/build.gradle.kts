@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
@@ -109,6 +110,8 @@ kotlin {
         vendor = JvmVendorSpec.ADOPTIUM
         implementation = JvmImplementation.VENDOR_SPECIFIC
     }
+
+    explicitApi = ExplicitApiMode.Strict
 
     target {
         compilerOptions {

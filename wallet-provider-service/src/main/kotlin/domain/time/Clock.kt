@@ -21,7 +21,7 @@ import java.time.ZonedDateTime
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
-interface Clock {
+internal interface Clock {
     fun now(): Instant
 
     fun timeZone(): TimeZone
@@ -40,7 +40,7 @@ interface Clock {
     }
 }
 
-fun Clock.toKotlinClock(): kotlin.time.Clock =
+internal fun Clock.toKotlinClock(): kotlin.time.Clock =
     object : kotlin.time.Clock {
         override fun now(): Instant = this@toKotlinClock.now()
     }

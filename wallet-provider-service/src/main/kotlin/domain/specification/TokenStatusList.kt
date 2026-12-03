@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.domain.specification
 /**
  * [Token Status List (TSL)](https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-12.html)
  */
-object TokenStatusList {
+internal object TokenStatusList {
     const val STATUS: String = "status"
     const val STATUS_LIST: String = "status_list"
     const val INDEX: String = "idx"

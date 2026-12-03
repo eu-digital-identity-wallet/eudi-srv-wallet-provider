@@ -228,4 +228,4 @@ private fun HttpClient(
 }
 
 @ExtendWith(WalletProviderExtension::class)
-abstract class WalletProviderTest
+internal abstract class WalletProviderTest

@@ -36,17 +36,17 @@ import kotlinx.serialization.json.JsonElement
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-typealias Base64UrlSafeByteArray =
+internal typealias Base64UrlSafeByteArray =
     @Serializable(with = ByteArrayBase64UrlSerializer::class)
     ByteArray
 
-typealias EpochSecondsInstant =
+internal typealias EpochSecondsInstant =
     @Serializable(with = InstantLongSerializer::class)
     Instant
 
 @JvmInline
 @Serializable
-value class NonBlankString(
+internal value class NonBlankString(
     val value: String,
 ) {
     init {
@@ -56,13 +56,13 @@ value class NonBlankString(
     override fun toString(): String = value
 }
 
-fun String.toNonBlankString() = NonBlankString(this)
+internal fun String.toNonBlankString() = NonBlankString(this)
 
-typealias ClientId = NonBlankString
+internal typealias ClientId = NonBlankString
 
 @JvmInline
 @Serializable
-value class Issuer(
+internal value class Issuer(
     val value: Url,
 ) {
     init {
@@ -74,16 +74,16 @@ value class Issuer(
     }
 }
 
-typealias Name = NonBlankString
+internal typealias Name = NonBlankString
 
-typealias JwtType = NonBlankString
+internal typealias JwtType = NonBlankString
 
-typealias SecondsDuration =
+internal typealias SecondsDuration =
     @Serializable(with = DurationSecondsSerializer::class)
     Duration
 
 @JvmInline
-value class PositiveDuration(
+internal value class PositiveDuration(
     val value: Duration,
 ) {
     init {
@@ -93,14 +93,14 @@ value class PositiveDuration(
     override fun toString(): String = value.toString()
 }
 
-typealias CertificationInformation = JsonElement
+internal typealias CertificationInformation = JsonElement
 
-typealias JsonWebKeyECCryptoPublicKey =
+internal typealias JsonWebKeyECCryptoPublicKey =
     @Serializable(with = ECCryptoPublicKeyJsonWebKeySerializer::class)
     CryptoPublicKey.EC
 
 @Serializable
-data class JsonWebKeySet(
+internal data class JsonWebKeySet(
     @Required
     @SerialName(RFC7517.KEYS)
     @Serializable(with = NonEmptyListSerializer::class)
@@ -108,11 +108,11 @@ data class JsonWebKeySet(
 )
 
 @Serializable
-data class Confirmation(
+internal data class Confirmation(
     @Required @SerialName(RFC7800.JWK) val jwk: JsonWebKeyECCryptoPublicKey,
 )
 
-data class JwsSigner(
+internal data class JwsSigner(
     val signer: Signer,
     val certificateChain: NonEmptyList<X509Certificate>,
 ) : Signer by signer {

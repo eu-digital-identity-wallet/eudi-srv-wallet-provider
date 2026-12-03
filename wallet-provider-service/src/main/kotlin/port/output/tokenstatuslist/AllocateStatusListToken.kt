@@ -18,14 +18,14 @@ package eu.europa.ec.eudi.walletprovider.port.output.tokenstatuslist
 import eu.europa.ec.eudi.walletprovider.domain.tokenstatuslist.StatusListToken
 import kotlin.time.Instant
 
-fun interface AllocateStatusListToken {
+internal fun interface AllocateStatusListToken {
     suspend operator fun invoke(
         statusList: StatusList,
         expiresAt: Instant,
     ): StatusListToken
 }
 
-enum class StatusList {
+internal enum class StatusList {
     WalletInstanceAttestation,
     KeyAttestation,
 }

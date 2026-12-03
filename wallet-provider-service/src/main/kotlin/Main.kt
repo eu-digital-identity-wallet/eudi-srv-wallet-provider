@@ -20,7 +20,7 @@ import eu.europa.ec.eudi.walletprovider.adapter.output.hoplite.loadConfigOrThrow
 import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 
-fun main() =
+public fun main(): Unit =
     WalletProviderApplication.run(
         ConfigLoader.loadConfigOrThrow<WalletProviderConfiguration>(),
         Clock.System,

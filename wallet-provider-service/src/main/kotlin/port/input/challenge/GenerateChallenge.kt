@@ -23,11 +23,11 @@ import eu.europa.ec.eudi.walletprovider.port.output.persistence.RunInTransaction
 import java.security.SecureRandom
 import kotlin.random.asKotlinRandom
 
-fun interface GenerateChallenge {
+internal fun interface GenerateChallenge {
     suspend operator fun invoke(): Challenge
 }
 
-class GenerateChallengeLive(
+internal class GenerateChallengeLive(
     private val clock: Clock,
     private val length: Length,
     private val validity: PositiveDuration,
@@ -53,7 +53,7 @@ class GenerateChallengeLive(
 }
 
 @JvmInline
-value class Length(
+internal value class Length(
     val value: UInt,
 ) {
     init {

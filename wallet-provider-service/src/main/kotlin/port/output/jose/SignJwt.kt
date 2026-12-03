@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.port.output.jose
 import at.asitplus.signum.indispensable.josef.JwsAlgorithm
 import at.asitplus.signum.indispensable.josef.JwsCompactTyped
 
-interface SignJwt<T : Any> {
+internal interface SignJwt<T : Any> {
     val signingAlgorithm: JwsAlgorithm
 
     suspend operator fun invoke(claims: T): JwsCompactTyped<T>

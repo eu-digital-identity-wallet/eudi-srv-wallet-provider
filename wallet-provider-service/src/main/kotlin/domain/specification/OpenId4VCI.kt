@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.domain.specification
 /**
  * [OpenID for Verifiable Credential Issuance 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html)
  */
-object OpenId4VCI {
+internal object OpenId4VCI {
     const val KEY_ATTESTATION_JWT_TYPE: String = "key-attestation+jwt"
 
     const val WALLET_NAME: String = "wallet_name"

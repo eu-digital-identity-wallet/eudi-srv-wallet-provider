@@ -19,7 +19,7 @@ import arrow.core.raise.context.Raise
 import eu.europa.ec.eudi.walletprovider.domain.NonBlankString
 import kotlin.time.Instant
 
-fun interface ValidateChallenge {
+internal fun interface ValidateChallenge {
     context(_: Raise<ChallengeValidationFailure>)
     suspend operator fun invoke(
         value: ByteArray,
@@ -27,7 +27,7 @@ fun interface ValidateChallenge {
     )
 }
 
-class ChallengeValidationFailure(
+internal class ChallengeValidationFailure(
     val error: NonBlankString,
     val cause: Throwable? = null,
 )

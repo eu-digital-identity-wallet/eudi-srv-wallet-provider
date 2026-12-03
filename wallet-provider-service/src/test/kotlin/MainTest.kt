@@ -22,7 +22,7 @@ import io.ktor.test.dispatcher.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class MainTest : WalletProviderTest() {
+internal class MainTest : WalletProviderTest() {
     @Test
     fun `verify wallet provider application loads`(httpClient: HttpClient) =
         runTestWithRealTime {

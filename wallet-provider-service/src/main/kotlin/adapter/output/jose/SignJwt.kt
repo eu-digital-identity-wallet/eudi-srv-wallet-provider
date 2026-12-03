@@ -23,7 +23,7 @@ import eu.europa.ec.eudi.walletprovider.domain.JwsSigner
 import eu.europa.ec.eudi.walletprovider.domain.JwtType
 import eu.europa.ec.eudi.walletprovider.port.output.jose.SignJwt
 
-inline fun <reified T : Any> SignJwt(
+internal inline fun <reified T : Any> SignJwt(
     signer: JwsSigner,
     type: JwtType,
 ): SignJwt<T> =

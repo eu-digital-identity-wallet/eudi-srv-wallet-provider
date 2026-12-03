@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.persistence
 import org.jetbrains.exposed.v1.core.vendors.*
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 
-val R2dbcDatabase.forUpdateOption: ForUpdateOption
+internal val R2dbcDatabase.forUpdateOption: ForUpdateOption
     get() =
         when (dialect) {
             is H2Dialect -> ForUpdateOption.ForUpdate

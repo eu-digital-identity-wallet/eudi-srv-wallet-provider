@@ -18,10 +18,11 @@ package eu.europa.ec.eudi.walletprovider.adapter.input.web.metadata
 import eu.europa.ec.eudi.walletprovider.WalletProviderContext
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 internal object MetadataRoutes {
-    internal val logger = LoggerFactory.getLogger(MetadataRoutes::class.java)
+    val logger: Logger = LoggerFactory.getLogger(MetadataRoutes::class.java)
 
     context(application: Application, context: WalletProviderContext)
     fun configure() {
