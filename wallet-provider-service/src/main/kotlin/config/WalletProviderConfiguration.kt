@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-data class WalletProviderConfiguration(
+internal data class WalletProviderConfiguration(
     val server: ServerConfiguration = ServerConfiguration(),
     val database: DatabaseConfiguration,
     val signingKey: SigningKeyConfiguration,
@@ -49,21 +49,21 @@ data class WalletProviderConfiguration(
     val swaggerUi: SwaggerUiConfiguration = SwaggerUiConfiguration(),
 )
 
-data class ServerConfiguration(
+internal data class ServerConfiguration(
     val port: Port = Port(8080u),
     val preWait: ZeroOrPositiveDuration = ZeroOrPositiveDuration(30.seconds),
     val grace: ZeroOrPositiveDuration = ZeroOrPositiveDuration(5.seconds),
     val timeout: ZeroOrPositiveDuration = ZeroOrPositiveDuration(5.seconds),
 )
 
-data class DatabaseConfiguration(
+internal data class DatabaseConfiguration(
     val url: NonBlankString,
     val username: String? = null,
     val password: Secret? = null,
 )
 
 @JvmInline
-value class Port(
+internal value class Port(
     val value: UInt,
 ) {
     init {
@@ -74,7 +74,7 @@ value class Port(
 }
 
 @JvmInline
-value class ZeroOrPositiveDuration(
+internal value class ZeroOrPositiveDuration(
     val value: Duration,
 ) {
     init {
@@ -84,7 +84,7 @@ value class ZeroOrPositiveDuration(
     override fun toString(): String = value.toString()
 }
 
-data class SigningKeyConfiguration(
+internal data class SigningKeyConfiguration(
     val keystoreFile: Path,
     val keystorePassword: Secret? = null,
     val keystoreType: NonBlankString = NonBlankString("JKS"),
@@ -93,7 +93,7 @@ data class SigningKeyConfiguration(
     val algorithm: SigningAlgorithm,
 )
 
-data class PlatformKeyAttestationValidationConfiguration(
+internal data class PlatformKeyAttestationValidationConfiguration(
     val android: AndroidKeyAttestationConfiguration? = null,
     val ios: IosKeyAttestationConfiguration? = null,
     val verificationTimeSkew: Duration = 0.seconds,
@@ -103,7 +103,7 @@ data class PlatformKeyAttestationValidationConfiguration(
     }
 }
 
-data class AndroidKeyAttestationConfiguration(
+internal data class AndroidKeyAttestationConfiguration(
     val applications: NonEmptyList<ApplicationConfiguration>,
     val strongBoxRequired: Boolean = false,
     val unlockedBootloaderAllowed: Boolean = false,
@@ -123,7 +123,7 @@ data class AndroidKeyAttestationConfiguration(
     }
 }
 
-data class IosKeyAttestationConfiguration(
+internal data class IosKeyAttestationConfiguration(
     val applications: NonEmptyList<ApplicationConfiguration>,
     val attestationStatementValiditySkew: ZeroOrPositiveDuration = ZeroOrPositiveDuration(5.minutes),
 ) {
@@ -142,12 +142,12 @@ data class IosKeyAttestationConfiguration(
     }
 }
 
-data class ChallengeConfiguration(
+internal data class ChallengeConfiguration(
     val length: Length = Length(128u),
     val validity: PositiveDuration = PositiveDuration(5.minutes),
 )
 
-data class WalletInstanceAttestationConfiguration(
+internal data class WalletInstanceAttestationConfiguration(
     val validity: WalletInstanceAttestationValidity = WalletInstanceAttestationValidity.Default,
     val walletName: WalletName,
     val walletLink: WalletLink? = null,
@@ -156,13 +156,13 @@ data class WalletInstanceAttestationConfiguration(
     val clientStatusValidity: PositiveDuration = PositiveDuration(90.days),
 )
 
-data class KeyAttestationConfiguration(
+internal data class KeyAttestationConfiguration(
     val validity: KeyAttestationValidity = KeyAttestationValidity.Default,
     val certification: Url,
     val keyStorageStatusValidity: PositiveDuration = PositiveDuration(90.days),
 )
 
-data class TokenStatusListServiceConfiguration(
+internal data class TokenStatusListServiceConfiguration(
     val serviceUrl: Url,
     val apiKey: Secret,
     val country: CountryCode = "FC".toNonBlankString(),
@@ -172,16 +172,16 @@ data class TokenStatusListServiceConfiguration(
     val keyAttestationStatusList: StatusListName = OpenId4VCI.KEY_ATTESTATION_JWT_TYPE.toNonBlankString(),
 )
 
-data class IssuerConfiguration(
+internal data class IssuerConfiguration(
     val publicUrl: Issuer = Issuer.create("http://localhost:8080"),
     val name: Name = Name("Wallet Provider"),
 )
 
-data class SwaggerUiConfiguration(
+internal data class SwaggerUiConfiguration(
     val path: NonBlankString = "/swagger".toNonBlankString(),
 )
 
-enum class SigningAlgorithm {
+internal enum class SigningAlgorithm {
     ES256,
     ES384,
     ES512,

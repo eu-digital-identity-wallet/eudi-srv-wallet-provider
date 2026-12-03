@@ -28,11 +28,11 @@ import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import java.time.format.DateTimeFormatter
 
-typealias ApiKey = NonBlankString
-typealias CountryCode = NonBlankString
-typealias StatusListName = NonBlankString
+internal typealias ApiKey = NonBlankString
+internal typealias CountryCode = NonBlankString
+internal typealias StatusListName = NonBlankString
 
-fun AllocateStatusListToken(
+internal fun AllocateStatusListToken(
     clock: Clock,
     httpClient: HttpClient,
     serviceUrl: Url,

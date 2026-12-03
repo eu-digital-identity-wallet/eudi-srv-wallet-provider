@@ -15,7 +15,7 @@
  */
 package eu.europa.ec.eudi.walletprovider.port.output.persistence
 
-interface RunInTransaction {
+internal interface RunInTransaction {
     suspend operator fun <T : Any> invoke(
         readOnly: Boolean = false,
         block: suspend () -> T,

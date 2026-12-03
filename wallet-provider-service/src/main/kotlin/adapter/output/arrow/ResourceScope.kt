@@ -23,6 +23,7 @@ import io.ktor.server.cio.*
 import io.ktor.server.engine.*
 import kotlinx.coroutines.runBlocking
 
+@IgnorableReturnValue
 internal suspend fun ResourceScope.server(
     config: ServerConfiguration,
     module: suspend Application.() -> Unit,

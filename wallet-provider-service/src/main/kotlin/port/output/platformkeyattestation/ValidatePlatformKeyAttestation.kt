@@ -21,7 +21,7 @@ import at.asitplus.signum.indispensable.Attestation
 import eu.europa.ec.eudi.walletprovider.domain.NonBlankString
 import eu.europa.ec.eudi.walletprovider.domain.platformkeyattestation.PlatformAttestedKey
 
-fun interface ValidatePlatformKeyAttestation {
+internal fun interface ValidatePlatformKeyAttestation {
     context(_: Raise<PlatformKeyAttestationValidationFailure>)
     suspend operator fun invoke(
         unvalidatedKeyAttestation: Attestation,
@@ -29,7 +29,7 @@ fun interface ValidatePlatformKeyAttestation {
     ): PlatformAttestedKey
 }
 
-sealed interface PlatformKeyAttestationValidationFailure {
+internal sealed interface PlatformKeyAttestationValidationFailure {
     class InvalidPlatformKeyAttestation(
         val error: NonBlankString,
         val cause: AttestationException? = null,

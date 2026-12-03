@@ -41,7 +41,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.uuid.Uuid
 
-class IssueKeyAttestationTest : WalletProviderTest() {
+internal class IssueKeyAttestationTest : WalletProviderTest() {
     @Test
     fun `key attestation contains nonce when provided`(httpClient: HttpClient) {
         httpClient.runKeyAttestationTestCase {

@@ -1,6 +1,5 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -110,20 +109,22 @@ kotlin {
         implementation = JvmImplementation.VENDOR_SPECIFIC
     }
 
+    explicitApi = ExplicitApiMode.Strict
+
     target {
         compilerOptions {
-            javaParameters = true
-            jvmDefault = JvmDefaultMode.ENABLE
             jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
-            apiVersion = KotlinVersion.DEFAULT
-            languageVersion = KotlinVersion.DEFAULT
             optIn.addAll(
                 "at.asitplus.attestation.DisabledAttestation",
                 "com.sksamuel.hoplite.ExperimentalHoplite",
             )
             freeCompilerArgs.addAll(
                 "-Xjsr305=strict",
-                "-Xconsistent-data-class-copy-visibility",
+                "-Xcollection-literals",
+                "-Xexplicit-context-arguments",
+                "-Xname-based-destructuring=complete",
+                "-Xreturn-value-checker=full",
+                "-Xstrict-equality-for-structural-classes",
             )
         }
     }

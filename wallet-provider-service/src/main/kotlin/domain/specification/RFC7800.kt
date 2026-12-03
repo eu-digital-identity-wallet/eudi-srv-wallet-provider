@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.domain.specification
 /**
  * [Proof-of-Possession Key Semantics for JSON Web Tokens (JWTs)](https://www.rfc-editor.org/info/rfc7800/)
  */
-object RFC7800 {
+internal object RFC7800 {
     const val CONFIRMATION: String = "cnf"
     const val JWK = "jwk"
 }

@@ -27,7 +27,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-object DurationSecondsSerializer : KSerializer<Duration> {
+internal object DurationSecondsSerializer : KSerializer<Duration> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("DurationSecondsSerializer", PrimitiveKind.LONG)
 
     override fun serialize(
@@ -40,7 +40,7 @@ object DurationSecondsSerializer : KSerializer<Duration> {
     override fun deserialize(decoder: Decoder): Duration = decoder.decodeLong().seconds
 }
 
-object ECCryptoPublicKeyJsonWebKeySerializer : KSerializer<CryptoPublicKey.EC> {
+internal object ECCryptoPublicKeyJsonWebKeySerializer : KSerializer<CryptoPublicKey.EC> {
     private val serializer = JsonWebKey.serializer()
 
     override val descriptor: SerialDescriptor = SerialDescriptor("ECCryptoPublicKeyJsonWebKey", serializer.descriptor)

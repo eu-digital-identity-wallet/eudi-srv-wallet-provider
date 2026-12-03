@@ -17,7 +17,7 @@ package eu.europa.ec.eudi.walletprovider.domain.challenge
 
 import kotlin.time.Instant
 
-data class Challenge(
+internal data class Challenge(
     val value: ByteArray,
     val createdAt: Instant,
     val expiresAt: Instant,
@@ -49,9 +49,9 @@ data class Challenge(
     }
 }
 
-fun Challenge.isActive(at: Instant): Boolean = at in createdAt..<expiresAt
+internal fun Challenge.isActive(at: Instant): Boolean = at in createdAt..<expiresAt
 
-interface ChallengeRepository {
+internal interface ChallengeRepository {
     suspend fun store(challenge: Challenge)
 
     suspend fun findByValueAndLock(value: ByteArray): Challenge?

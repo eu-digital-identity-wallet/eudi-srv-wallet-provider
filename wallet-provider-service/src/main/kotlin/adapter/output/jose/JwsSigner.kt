@@ -57,11 +57,16 @@ internal suspend fun JwsSigner(config: SigningKeyConfiguration): JwsSigner {
             }
         }.getOrThrow()
 
+    data class DigestAndCurve(
+        val digest: Digest,
+        val curve: ECCurve,
+    )
+
     val (digest, curve) =
         when (config.algorithm) {
-            SigningAlgorithm.ES256 -> Digest.SHA256 to ECCurve.SECP_256_R_1
-            SigningAlgorithm.ES384 -> Digest.SHA384 to ECCurve.SECP_384_R_1
-            SigningAlgorithm.ES512 -> Digest.SHA512 to ECCurve.SECP_521_R_1
+            SigningAlgorithm.ES256 -> DigestAndCurve(Digest.SHA256, ECCurve.SECP_256_R_1)
+            SigningAlgorithm.ES384 -> DigestAndCurve(Digest.SHA384, ECCurve.SECP_384_R_1)
+            SigningAlgorithm.ES512 -> DigestAndCurve(Digest.SHA512, ECCurve.SECP_521_R_1)
         }
 
     val signer =

@@ -47,12 +47,12 @@ import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 
-fun interface IssueKeyAttestation {
+internal fun interface IssueKeyAttestation {
     context(_: Raise<KeyAttestationIssuanceFailure>)
     suspend operator fun invoke(request: KeyAttestationIssuanceRequest): KeyAttestation
 }
 
-sealed interface KeyAttestationIssuanceRequest {
+internal sealed interface KeyAttestationIssuanceRequest {
     val nonce: Nonce?
     val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>?
     val preferredKeyStorageStatusPeriod: Duration?
@@ -129,7 +129,7 @@ sealed interface KeyAttestationIssuanceRequest {
     ) : KeyAttestationIssuanceRequest
 }
 
-sealed interface KeyAttestationIssuanceFailure {
+internal sealed interface KeyAttestationIssuanceFailure {
     class UnsupportedSigningAlgorithms(
         val supportedSigningAlgorithm: JwsAlgorithm,
         val requestedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>,
@@ -152,7 +152,7 @@ sealed interface KeyAttestationIssuanceFailure {
 }
 
 @JvmInline
-value class KeyAttestationValidity(
+internal value class KeyAttestationValidity(
     val value: Duration,
 ) {
     init {
@@ -171,7 +171,7 @@ value class KeyAttestationValidity(
     override fun toString(): String = value.toString()
 }
 
-fun IssueKeyAttestation(
+internal fun IssueKeyAttestation(
     clock: Clock,
     validateChallenge: ValidateChallenge,
     validatePlatformKeyAttestation: ValidatePlatformKeyAttestation,

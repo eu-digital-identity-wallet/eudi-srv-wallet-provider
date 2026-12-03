@@ -42,12 +42,12 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
-fun interface IssueWalletInstanceAttestation {
+internal fun interface IssueWalletInstanceAttestation {
     context(_: Raise<WalletInstanceAttestationIssuanceFailure>)
     suspend operator fun invoke(request: WalletInstanceAttestationIssuanceRequest): WalletInstanceAttestation
 }
 
-sealed interface WalletInstanceAttestationIssuanceRequest {
+internal sealed interface WalletInstanceAttestationIssuanceRequest {
     val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>?
     val walletMetadata: WalletMetadata?
     val preferredClientStatusPeriod: Duration?
@@ -122,7 +122,7 @@ sealed interface WalletInstanceAttestationIssuanceRequest {
     ) : WalletInstanceAttestationIssuanceRequest
 }
 
-sealed interface WalletInstanceAttestationIssuanceFailure {
+internal sealed interface WalletInstanceAttestationIssuanceFailure {
     class UnsupportedSigningAlgorithms(
         val supportedSigningAlgorithm: JwsAlgorithm,
         val requestedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>,
@@ -143,7 +143,7 @@ sealed interface WalletInstanceAttestationIssuanceFailure {
 }
 
 @JvmInline
-value class WalletInstanceAttestationValidity(
+internal value class WalletInstanceAttestationValidity(
     val value: Duration,
 ) {
     init {
@@ -160,7 +160,7 @@ value class WalletInstanceAttestationValidity(
     }
 }
 
-fun IssueWalletInstanceAttestation(
+internal fun IssueWalletInstanceAttestation(
     clock: Clock,
     validateChallenge: ValidateChallenge,
     validatePlatformKeyAttestation: ValidatePlatformKeyAttestation,

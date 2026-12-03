@@ -18,6 +18,6 @@ package eu.europa.ec.eudi.walletprovider.domain.specification
 /**
  * [OpenID for Verifiable Presentations 1.0](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html)
  */
-object OpenId4VP {
+internal object OpenId4VP {
     const val WALLET_METADATA: String = "wallet_metadata"
 }

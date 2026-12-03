@@ -37,7 +37,7 @@ import kotlin.test.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
-class IssueWalletInstanceAttestationTest : WalletProviderTest() {
+internal class IssueWalletInstanceAttestationTest : WalletProviderTest() {
     @Test
     fun `wallet instance attestation includes wallet metadata when provided as object`(httpClient: HttpClient) {
         val walletMetadata =

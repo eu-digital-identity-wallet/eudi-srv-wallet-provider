@@ -19,7 +19,7 @@ import eu.europa.ec.eudi.walletprovider.port.output.persistence.RunInTransaction
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 
-fun RunInTransaction(database: R2dbcDatabase): RunInTransaction =
+internal fun RunInTransaction(database: R2dbcDatabase): RunInTransaction =
     object : RunInTransaction {
         override suspend fun <T : Any> invoke(
             readOnly: Boolean,

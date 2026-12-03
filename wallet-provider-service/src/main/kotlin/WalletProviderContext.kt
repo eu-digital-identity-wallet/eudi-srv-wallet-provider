@@ -89,7 +89,7 @@ internal class WalletProviderContext private constructor(
                     ValidateChallenge(runInTransaction, challengeRepository)
                 } else {
                     logger.warn("Challenge Validation is currently disabled")
-                    ValidateChallenge { _, _ -> Unit.right() }
+                    ValidateChallenge { _, _ -> }
                 }
 
             val makotoAttestationService =

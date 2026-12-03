@@ -31,7 +31,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class KeyAttestationClaims(
+internal data class KeyAttestationClaims(
     @Required @SerialName(RFC7519.ISSUED_AT) val issuedAt: EpochSecondsInstant,
     @Required @SerialName(RFC7519.EXPIRES_AT) val expiresAt: EpochSecondsInstant,
     @Required @Serializable(with = NonEmptyListSerializer::class) @SerialName(OpenId4VCI.ATTESTED_KEYS)
@@ -48,7 +48,7 @@ data class KeyAttestationClaims(
 )
 
 @Serializable
-data class KeyStorageStatus(
+internal data class KeyStorageStatus(
     @Required
     @SerialName(TokenStatusList.STATUS)
     val status: Status,
@@ -59,7 +59,7 @@ data class KeyStorageStatus(
 
 @JvmInline
 @Serializable
-value class AttackPotentialResistance(
+internal value class AttackPotentialResistance(
     val value: String,
 ) {
     init {
@@ -78,6 +78,6 @@ value class AttackPotentialResistance(
     }
 }
 
-typealias Nonce = String
+internal typealias Nonce = String
 
-typealias KeyAttestation = JwsCompactTyped<KeyAttestationClaims>
+internal typealias KeyAttestation = JwsCompactTyped<KeyAttestationClaims>
