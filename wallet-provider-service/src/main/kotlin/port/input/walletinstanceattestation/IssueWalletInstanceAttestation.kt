@@ -60,7 +60,7 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
         val challenge: ByteArray
 
         @Serializable
-        data class Android(
+        value class Android(
             @Required override val platformKeyAttestation: AndroidKeystoreAttestation,
             @Required override val challenge: Base64UrlSafeByteArray,
             @Serializable(
@@ -89,7 +89,7 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
         }
 
         @Serializable
-        data class Ios(
+        value class Ios(
             @Required override val platformKeyAttestation: IosHomebrewAttestation,
             @Required override val challenge: Base64UrlSafeByteArray,
             @Serializable(
@@ -119,7 +119,7 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
     }
 
     @Serializable
-    data class Jwk(
+    value class Jwk(
         val jwk: JsonWebKeyECCryptoPublicKey,
         @Serializable(with = NonEmptyListSerializer::class)
         override val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>? = null,
@@ -129,7 +129,7 @@ internal sealed interface WalletInstanceAttestationIssuanceRequest {
 }
 
 internal sealed interface WalletInstanceAttestationIssuanceFailure {
-    class UnsupportedSigningAlgorithms(
+    value class UnsupportedSigningAlgorithms(
         val supportedSigningAlgorithm: JwsAlgorithm,
         val requestedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>,
     ) : WalletInstanceAttestationIssuanceFailure
@@ -143,7 +143,7 @@ internal sealed interface WalletInstanceAttestationIssuanceFailure {
         val error: PlatformKeyAttestationValidationFailure,
     ) : WalletInstanceAttestationIssuanceFailure
 
-    data class UnsupportedPlatformAttestedKeyCurve(
+    value class UnsupportedPlatformAttestedKeyCurve(
         val curve: ECCurve,
     ) : WalletInstanceAttestationIssuanceFailure
 }
@@ -161,9 +161,9 @@ internal value class WalletInstanceAttestationValidity(
 
     override fun toString(): String = value.toString()
 
-    companion object {
-        val Default: WalletInstanceAttestationValidity =
-            WalletInstanceAttestationValidity(5.minutes)
+    companion {
+        val Default: WalletInstanceAttestationValidity
+            get() = WalletInstanceAttestationValidity(5.minutes)
     }
 }
 

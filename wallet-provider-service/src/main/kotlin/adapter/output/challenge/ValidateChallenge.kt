@@ -17,6 +17,7 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.challenge
 
 import arrow.core.raise.context.ensure
 import arrow.core.raise.context.ensureNotNull
+import eu.europa.ec.eudi.walletprovider.domain.challenge.Challenge
 import eu.europa.ec.eudi.walletprovider.domain.challenge.ChallengeRepository
 import eu.europa.ec.eudi.walletprovider.domain.challenge.isActive
 import eu.europa.ec.eudi.walletprovider.domain.toNonBlankString
@@ -39,6 +40,13 @@ internal fun ValidateChallenge(
         ensure(challenge.isActive(at)) {
             ChallengeValidationFailure("Challenge is not active.".toNonBlankString())
         }
-        challengeRepository.store(challenge.copy(unused = false))
+        challengeRepository.store(
+            Challenge(
+                challenge.value,
+                createdAt = challenge.createdAt,
+                expiresAt = challenge.expiresAt,
+                false,
+            ),
+        )
     }
 }

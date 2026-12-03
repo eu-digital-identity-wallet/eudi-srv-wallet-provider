@@ -35,7 +35,7 @@ internal fun Route.generateChallenge() {
 }
 
 @Serializable
-private data class ChallengeResponse(
+private value class ChallengeResponse(
     @Required val challenge: Base64UrlSafeByteArray,
 ) {
     constructor(challenge: Challenge) : this(challenge.value)

@@ -122,7 +122,7 @@ private fun Logger.warn(failure: WalletInstanceAttestationIssuanceFailure) {
 }
 
 @Serializable
-private data class WalletInstanceAttestationResponse(
+private value class WalletInstanceAttestationResponse(
     @Required val walletInstanceAttestation: String,
 ) {
     constructor(
@@ -143,7 +143,7 @@ private enum class WalletInstanceAttestationError {
 }
 
 @Serializable
-private data class WalletInstanceAttestationErrorResponse(
+private value class WalletInstanceAttestationErrorResponse(
     @Required val error: WalletInstanceAttestationError,
 )
 

@@ -29,7 +29,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class ProtectedResourceMetadata(
+internal value class ProtectedResourceMetadata(
     @Required @SerialName(RFC9728.RESOURCE) val resource: Issuer,
     @Required @SerialName(RFC9728.JWKS_URI) val jwksUri: Url,
     @Required @SerialName(RFC9728.RESOURCE_NAME) val name: Name,
