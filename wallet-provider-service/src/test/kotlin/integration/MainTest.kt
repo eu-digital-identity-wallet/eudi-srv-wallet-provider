@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider
+package eu.europa.ec.eudi.walletprovider.integration
 
 import io.ktor.client.*
 import io.ktor.client.request.*

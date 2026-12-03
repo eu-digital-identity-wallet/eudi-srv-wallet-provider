@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider
+package eu.europa.ec.eudi.walletprovider.integration.walletinstanceattestation
 
 import at.asitplus.signum.indispensable.CryptoPublicKey
 import at.asitplus.signum.indispensable.ECCurve
@@ -24,6 +24,7 @@ import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletInstanceAttestation
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletInstanceAttestationClaims
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletMetadata
+import eu.europa.ec.eudi.walletprovider.integration.WalletProviderTest
 import eu.europa.ec.eudi.walletprovider.port.input.walletinstanceattestation.WalletInstanceAttestationIssuanceRequest.Jwk
 import io.ktor.client.*
 import io.ktor.client.call.*

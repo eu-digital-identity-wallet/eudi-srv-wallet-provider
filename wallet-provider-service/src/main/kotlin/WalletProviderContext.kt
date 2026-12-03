@@ -20,6 +20,7 @@ import at.asitplus.attestation.NoopAttestationService
 import com.eygraber.uri.Url
 import eu.europa.ec.eudi.walletprovider.adapter.output.challenge.ValidateChallenge
 import eu.europa.ec.eudi.walletprovider.adapter.output.exposed.R2dbcDatabase
+import eu.europa.ec.eudi.walletprovider.adapter.output.exposed.forUpdateOption
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.JwsSigner
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.SignJwt
 import eu.europa.ec.eudi.walletprovider.adapter.output.ktor.server.resource
@@ -27,7 +28,6 @@ import eu.europa.ec.eudi.walletprovider.adapter.output.makoto.MakotoAttestationS
 import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.RunInTransaction
 import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.ChallengeRepository
 import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.Challenges
-import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.forUpdateOption
 import eu.europa.ec.eudi.walletprovider.adapter.output.platformkeyattestation.ValidatePlatformKeyAttestation
 import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.AllocateStatusListToken
 import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.ApiKey

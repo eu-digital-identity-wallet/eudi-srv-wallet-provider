@@ -17,6 +17,13 @@ package eu.europa.ec.eudi.walletprovider.adapter.output.exposed
 
 import eu.europa.ec.eudi.walletprovider.config.DatabaseConfiguration
 import io.r2dbc.spi.IsolationLevel
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
+import org.jetbrains.exposed.v1.core.vendors.H2Dialect
+import org.jetbrains.exposed.v1.core.vendors.MariaDBDialect
+import org.jetbrains.exposed.v1.core.vendors.MysqlDialect
+import org.jetbrains.exposed.v1.core.vendors.OracleDialect
+import org.jetbrains.exposed.v1.core.vendors.PostgreSQLDialect
+import org.jetbrains.exposed.v1.core.vendors.SQLServerDialect
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabaseConfig
 
@@ -31,3 +38,15 @@ internal fun R2dbcDatabase(config: DatabaseConfiguration): R2dbcDatabase =
                 useNestedTransactions = false
             },
     )
+
+internal val R2dbcDatabase.forUpdateOption: ForUpdateOption
+    get() =
+        when (dialect) {
+            is H2Dialect -> ForUpdateOption.ForUpdate
+            is MariaDBDialect -> ForUpdateOption.ForUpdate
+            is MysqlDialect -> ForUpdateOption.MySQL.ForUpdate(mode = ForUpdateOption.MySQL.MODE.NO_WAIT)
+            is OracleDialect -> ForUpdateOption.Oracle.ForUpdateNoWait
+            is PostgreSQLDialect -> ForUpdateOption.PostgreSQL.ForUpdate(mode = ForUpdateOption.PostgreSQL.MODE.NO_WAIT)
+            is SQLServerDialect -> ForUpdateOption.ForUpdate
+            else -> error("Unsupported database dialect: $dialect")
+        }
