@@ -155,23 +155,23 @@ jib {
     container {
         labels =
             buildMap {
-                fun fromEnvironmentVariable(
-                    variable: String,
-                    label: String,
-                ) {
-                    System.getenv(variable)?.let { this[label] = it }
+                fun String.fromEnvironmentVariable(variable: String) {
+                    System.getenv(variable)?.let {
+                        this@buildMap[this@fromEnvironmentVariable] = it
+                    }
                 }
-                fromEnvironmentVariable("OCI_CREATED", "org.opencontainers.image.created")
-                fromEnvironmentVariable("OCI_DESCRIPTION", "org.opencontainers.image.description")
-                fromEnvironmentVariable("OCI_LICENSES", "org.opencontainers.image.licenses")
-                fromEnvironmentVariable("OCI_REVISION", "org.opencontainers.image.revision")
-                fromEnvironmentVariable("OCI_SOURCE", "org.opencontainers.image.source")
-                fromEnvironmentVariable("OCI_TITLE", "org.opencontainers.image.title")
-                fromEnvironmentVariable("OCI_URL", "org.opencontainers.image.url")
-                fromEnvironmentVariable("OCI_VERSION", "org.opencontainers.image.version")
-                fromEnvironmentVariable("OCI_AUTHORS", "org.opencontainers.image.authors")
-                fromEnvironmentVariable("OCI_REF_NAME", "org.opencontainers.image.ref.name")
-                fromEnvironmentVariable("OCI_VENDOR", "org.opencontainers.image.vendor")
+
+                "org.opencontainers.image.created".fromEnvironmentVariable("OCI_CREATED")
+                "org.opencontainers.image.description".fromEnvironmentVariable("OCI_DESCRIPTION")
+                "org.opencontainers.image.licenses".fromEnvironmentVariable("OCI_LICENSES")
+                "org.opencontainers.image.revision".fromEnvironmentVariable("OCI_REVISION")
+                "org.opencontainers.image.source".fromEnvironmentVariable("OCI_SOURCE")
+                "org.opencontainers.image.title".fromEnvironmentVariable("OCI_TITLE")
+                "org.opencontainers.image.url".fromEnvironmentVariable("OCI_URL")
+                "org.opencontainers.image.version".fromEnvironmentVariable("OCI_VERSION")
+                "org.opencontainers.image.authors".fromEnvironmentVariable("OCI_AUTHORS")
+                "org.opencontainers.image.ref.name".fromEnvironmentVariable("OCI_REF_NAME")
+                "org.opencontainers.image.vendor".fromEnvironmentVariable("OCI_VENDOR")
             }
     }
 
