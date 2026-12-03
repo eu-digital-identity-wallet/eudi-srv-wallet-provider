@@ -17,12 +17,9 @@ package eu.europa.ec.eudi.walletprovider.config
 
 import arrow.core.NonEmptyList
 import com.eygraber.uri.Url
-import com.sksamuel.hoplite.*
-import com.sksamuel.hoplite.decoder.Decoder
-import com.sksamuel.hoplite.fp.invalid
-import com.sksamuel.hoplite.fp.valid
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.CountryCode
-import eu.europa.ec.eudi.walletprovider.adapter.tokenstatuslist.StatusListName
+import com.sksamuel.hoplite.Secret
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.CountryCode
+import eu.europa.ec.eudi.walletprovider.adapter.output.tokenstatuslist.StatusListName
 import eu.europa.ec.eudi.walletprovider.domain.*
 import eu.europa.ec.eudi.walletprovider.domain.specification.AttestationBasedClientAuthentication
 import eu.europa.ec.eudi.walletprovider.domain.specification.OpenId4VCI
@@ -32,10 +29,7 @@ import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletV
 import eu.europa.ec.eudi.walletprovider.port.input.challenge.Length
 import eu.europa.ec.eudi.walletprovider.port.input.keyattestation.KeyAttestationValidity
 import eu.europa.ec.eudi.walletprovider.port.input.walletinstanceattestation.WalletInstanceAttestationValidity
-import kotlinx.serialization.json.JsonPrimitive
 import java.nio.file.Path
-import kotlin.io.encoding.Base64
-import kotlin.reflect.KType
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -153,54 +147,6 @@ data class ChallengeConfiguration(
     val validity: PositiveDuration = PositiveDuration(5.minutes),
 )
 
-class Base64UrlSafeByteArrayDecoder : Decoder<Base64UrlSafeByteArray> {
-    override fun supports(type: KType): Boolean = type.classifier == Base64UrlSafeByteArray::class
-
-    override fun decode(
-        node: Node,
-        type: KType,
-        context: DecoderContext,
-    ): ConfigResult<Base64UrlSafeByteArray> =
-        when (node) {
-            is StringNode -> {
-                runCatching {
-                    Base64.UrlSafe.decode(node.value)
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
-            }
-
-            else -> {
-                ConfigFailure.DecodeError(node, type).invalid()
-            }
-        }
-}
-
-class CertificationInformationDecoder : Decoder<CertificationInformation> {
-    override fun supports(type: KType): Boolean = type.classifier == CertificationInformation::class
-
-    override fun decode(
-        node: Node,
-        type: KType,
-        context: DecoderContext,
-    ): ConfigResult<CertificationInformation> =
-        when (node) {
-            is StringNode -> {
-                runCatching {
-                    JsonPrimitive((node.value))
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
-            }
-
-            else -> {
-                ConfigFailure.DecodeError(node, type).invalid()
-            }
-        }
-}
-
 data class WalletInstanceAttestationConfiguration(
     val validity: WalletInstanceAttestationValidity = WalletInstanceAttestationValidity.Default,
     val walletName: WalletName,
@@ -215,30 +161,6 @@ data class KeyAttestationConfiguration(
     val certification: Url,
     val keyStorageStatusValidity: PositiveDuration = PositiveDuration(90.days),
 )
-
-class UrlDecoder : Decoder<Url> {
-    override fun supports(type: KType): Boolean = type.classifier == Url::class
-
-    override fun decode(
-        node: Node,
-        type: KType,
-        context: DecoderContext,
-    ): ConfigResult<Url> =
-        when (node) {
-            is StringNode -> {
-                runCatching {
-                    Url.parse(node.value)
-                }.fold(
-                    { it.valid() },
-                    { ConfigFailure.DecodeError(node, type).invalid() },
-                )
-            }
-
-            else -> {
-                ConfigFailure.DecodeError(node, type).invalid()
-            }
-        }
-}
 
 data class TokenStatusListServiceConfiguration(
     val serviceUrl: Url,

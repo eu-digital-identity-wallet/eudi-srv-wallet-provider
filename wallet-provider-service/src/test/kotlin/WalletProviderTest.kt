@@ -15,18 +15,11 @@
  */
 package eu.europa.ec.eudi.walletprovider
 
-import arrow.AutoCloseImplementation
-import arrow.atomic.Atomic
-import arrow.atomic.update
-import arrow.core.mergeSuppressed
-import arrow.core.prependTo
-import arrow.core.raise.context.result
-import arrow.fx.coroutines.ExitCase
-import arrow.fx.coroutines.ResourceScope
 import com.eygraber.uri.Uri
 import com.eygraber.uri.Url
 import com.sksamuel.hoplite.Secret
-import eu.europa.ec.eudi.walletprovider.adapter.persistence.challenge.Challenges
+import eu.europa.ec.eudi.walletprovider.adapter.output.ktor.server.resource
+import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.Challenges
 import eu.europa.ec.eudi.walletprovider.config.*
 import eu.europa.ec.eudi.walletprovider.domain.specification.AttestationBasedClientAuthentication
 import eu.europa.ec.eudi.walletprovider.domain.specification.OpenId4VCI
@@ -66,15 +59,11 @@ private val database by lazy {
 private val MySQLContainer.r2dbcUrl: String
     get() = "r2dbc:pool:mysql://$host:$firstMappedPort/$databaseName"
 
-@OptIn(AutoCloseImplementation::class)
 private class WalletProviderExtension :
     BeforeAllCallback,
     BeforeEachCallback,
     AfterAllCallback,
-    ParameterResolver,
-    ResourceScope {
-    private val finalizers: Atomic<List<suspend (ExitCase) -> Unit>> = Atomic(emptyList())
-
+    ParameterResolver {
     private val clock = Clock.System
 
     private val json =
@@ -118,19 +107,12 @@ private class WalletProviderExtension :
 
     private val testApplication: TestApplication =
         runBlocking {
-            val database = config.database.connect()
-            val (signer, certificateChain) = config.signingKey.load()
-            val httpClient = createMockHttpClient(config, json)
-
             TestApplication {
                 application {
-                    configureWalletProviderModule(
+                    val httpClient = resource { HttpClient(config, json) }
+                    WalletProviderModule.configure(
                         config,
                         clock,
-                        json,
-                        database,
-                        signer,
-                        certificateChain,
                         httpClient,
                     )
                 }
@@ -144,13 +126,11 @@ private class WalletProviderExtension :
         runBlocking {
             testApplication.start()
             httpClient =
-                install(
-                    testApplication.createClient {
-                        install(ClientContentNegotiation) {
-                            json(json)
-                        }
-                    },
-                )
+                testApplication.createClient {
+                    install(ClientContentNegotiation) {
+                        json(json)
+                    }
+                }
         }
     }
 
@@ -166,11 +146,10 @@ private class WalletProviderExtension :
     }
 
     override fun afterAll(context: ExtensionContext) {
-        log.info("Stopping TestApplication and clearing ResourceScope")
+        log.info("Stopping TestApplication")
         runBlocking {
             withContext(NonCancellable) {
                 testApplication.stop()
-                releaseAll()
             }
         }
     }
@@ -179,8 +158,7 @@ private class WalletProviderExtension :
         parameterContext: ParameterContext,
         extensionContext: ExtensionContext,
     ): Boolean =
-        ResourceScope::class.java.isAssignableFrom(parameterContext.parameter.type) ||
-            HttpClient::class.java.isAssignableFrom(parameterContext.parameter.type) ||
+        HttpClient::class.java.isAssignableFrom(parameterContext.parameter.type) ||
             WalletProviderConfiguration::class.java.isAssignableFrom(parameterContext.parameter.type) ||
             Clock::class.java.isAssignableFrom(parameterContext.parameter.type)
 
@@ -189,34 +167,18 @@ private class WalletProviderExtension :
         extensionContext: ExtensionContext,
     ): Any =
         when {
-            ResourceScope::class.java.isAssignableFrom(parameterContext.parameter.type) -> this
             HttpClient::class.java.isAssignableFrom(parameterContext.parameter.type) -> httpClient
             WalletProviderConfiguration::class.java.isAssignableFrom(parameterContext.parameter.type) -> config
             Clock::class.java.isAssignableFrom(parameterContext.parameter.type) -> clock
             else -> throw ParameterResolutionException("Unsupported parameter type: ${parameterContext.parameter.type}")
         }
 
-    override fun onRelease(release: suspend (ExitCase) -> Unit) {
-        finalizers.update(release::prependTo)
-    }
-
-    suspend fun releaseAll() {
-        withContext(NonCancellable) {
-            finalizers
-                .getAndSet(emptyList())
-                .fold(null as Throwable?) { acc, finalizer ->
-                    acc mergeSuppressed result { finalizer(ExitCase.Completed) }.exceptionOrNull()
-                }?.let { throw it }
-        }
-    }
-
     companion object {
         private val log = LoggerFactory.getLogger(WalletProviderExtension::class.java)
     }
 }
 
-context(resources: ResourceScope)
-private fun createMockHttpClient(
+private fun HttpClient(
     config: WalletProviderConfiguration,
     json: Json,
 ): HttpClient {
@@ -258,13 +220,11 @@ private fun createMockHttpClient(
             }
         }
 
-    return resources.install(
-        HttpClient(engine) {
-            install(ClientContentNegotiation) {
-                json(json)
-            }
-        },
-    )
+    return HttpClient(engine) {
+        install(ClientContentNegotiation) {
+            json(json)
+        }
+    }
 }
 
 @ExtendWith(WalletProviderExtension::class)

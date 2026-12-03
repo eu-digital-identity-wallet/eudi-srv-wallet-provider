@@ -20,7 +20,6 @@ import at.asitplus.signum.indispensable.ECCurve
 import at.asitplus.signum.indispensable.josef.JwsCompactTyped
 import at.asitplus.signum.supreme.sign.EphemeralKey
 import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
-import eu.europa.ec.eudi.walletprovider.domain.SecondsDuration
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletInstanceAttestation
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.WalletInstanceAttestationClaims
@@ -131,7 +130,7 @@ class IssueWalletInstanceAttestationTest : WalletProviderTest() {
 
 private fun HttpClient.runWalletInstanceAttestationTestCase(
     walletMetadata: WalletMetadata? = null,
-    preferredClientStatusPeriod: SecondsDuration? = null,
+    preferredClientStatusPeriod: Duration? = null,
     assertions: suspend (WalletInstanceAttestation) -> Unit,
 ): TestResult =
     runTestWithRealTime {

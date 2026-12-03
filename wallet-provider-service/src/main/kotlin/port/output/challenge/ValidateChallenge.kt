@@ -16,13 +16,7 @@
 package eu.europa.ec.eudi.walletprovider.port.output.challenge
 
 import arrow.core.raise.context.Raise
-import arrow.core.raise.context.ensure
-import arrow.core.raise.context.ensureNotNull
 import eu.europa.ec.eudi.walletprovider.domain.NonBlankString
-import eu.europa.ec.eudi.walletprovider.domain.challenge.ChallengeRepository
-import eu.europa.ec.eudi.walletprovider.domain.challenge.isActive
-import eu.europa.ec.eudi.walletprovider.domain.toNonBlankString
-import eu.europa.ec.eudi.walletprovider.port.output.persistence.RunInTransaction
 import kotlin.time.Instant
 
 fun interface ValidateChallenge {
@@ -37,23 +31,3 @@ class ChallengeValidationFailure(
     val error: NonBlankString,
     val cause: Throwable? = null,
 )
-
-fun ValidateChallenge(
-    runInTransaction: RunInTransaction,
-    challengeRepository: ChallengeRepository,
-): ValidateChallenge =
-    ValidateChallenge { value, at ->
-        runInTransaction {
-            val challenge =
-                ensureNotNull(challengeRepository.findByValueAndLock(value)) {
-                    ChallengeValidationFailure("Challenge is not valid.".toNonBlankString())
-                }
-            ensure(challenge.unused) {
-                ChallengeValidationFailure("Challenge has already been used.".toNonBlankString())
-            }
-            ensure(challenge.isActive(at)) {
-                ChallengeValidationFailure("Challenge is not active.".toNonBlankString())
-            }
-            challengeRepository.store(challenge.copy(unused = false))
-        }
-    }

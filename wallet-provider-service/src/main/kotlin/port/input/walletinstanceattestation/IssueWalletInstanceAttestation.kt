@@ -24,13 +24,13 @@ import at.asitplus.signum.indispensable.AndroidKeystoreAttestation
 import at.asitplus.signum.indispensable.Attestation
 import at.asitplus.signum.indispensable.ECCurve
 import at.asitplus.signum.indispensable.IosHomebrewAttestation
-import at.asitplus.signum.indispensable.josef.*
+import at.asitplus.signum.indispensable.josef.JsonWebAlgorithm
+import at.asitplus.signum.indispensable.josef.JwsAlgorithm
 import eu.europa.ec.eudi.walletprovider.domain.*
 import eu.europa.ec.eudi.walletprovider.domain.specification.TS3
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import eu.europa.ec.eudi.walletprovider.domain.tokenstatuslist.Status
 import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.*
-import eu.europa.ec.eudi.walletprovider.domain.walletinstanceattestation.ClientStatus
 import eu.europa.ec.eudi.walletprovider.port.output.challenge.ValidateChallenge
 import eu.europa.ec.eudi.walletprovider.port.output.jose.SignJwt
 import eu.europa.ec.eudi.walletprovider.port.output.platformkeyattestation.PlatformKeyAttestationValidationFailure
@@ -50,11 +50,11 @@ fun interface IssueWalletInstanceAttestation {
 sealed interface WalletInstanceAttestationIssuanceRequest {
     val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>?
     val walletMetadata: WalletMetadata?
-    val preferredClientStatusPeriod: SecondsDuration?
+    val preferredClientStatusPeriod: Duration?
 
     sealed interface PlatformKeyAttestation<out PlatformKeyAttestation : Attestation> : WalletInstanceAttestationIssuanceRequest {
         val platformKeyAttestation: PlatformKeyAttestation
-        val challenge: Base64UrlSafeByteArray
+        val challenge: ByteArray
 
         @Serializable
         data class Android(
@@ -77,9 +77,9 @@ sealed interface WalletInstanceAttestationIssuanceRequest {
             override fun hashCode(): Int {
                 var result = platformKeyAttestation.hashCode()
                 result = 31 * result + challenge.contentHashCode()
-                result = 31 * result + (supportedSigningAlgorithms?.hashCode() ?: 0)
-                result = 31 * result + (walletMetadata?.hashCode() ?: 0)
-                result = 31 * result + (preferredClientStatusPeriod?.hashCode() ?: 0)
+                result = 31 * result + supportedSigningAlgorithms.hashCode()
+                result = 31 * result + walletMetadata.hashCode()
+                result = 31 * result + preferredClientStatusPeriod.hashCode()
                 return result
             }
         }
@@ -105,9 +105,9 @@ sealed interface WalletInstanceAttestationIssuanceRequest {
             override fun hashCode(): Int {
                 var result = platformKeyAttestation.hashCode()
                 result = 31 * result + challenge.contentHashCode()
-                result = 31 * result + (supportedSigningAlgorithms?.hashCode() ?: 0)
-                result = 31 * result + (walletMetadata?.hashCode() ?: 0)
-                result = 31 * result + (preferredClientStatusPeriod?.hashCode() ?: 0)
+                result = 31 * result + supportedSigningAlgorithms.hashCode()
+                result = 31 * result + walletMetadata.hashCode()
+                result = 31 * result + preferredClientStatusPeriod.hashCode()
                 return result
             }
         }

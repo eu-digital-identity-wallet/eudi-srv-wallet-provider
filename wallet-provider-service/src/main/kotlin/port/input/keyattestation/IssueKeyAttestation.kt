@@ -17,7 +17,10 @@ package eu.europa.ec.eudi.walletprovider.port.input.keyattestation
 
 import arrow.core.NonEmptyList
 import arrow.core.nonEmptyListOf
-import arrow.core.raise.context.*
+import arrow.core.raise.context.Raise
+import arrow.core.raise.context.bind
+import arrow.core.raise.context.ensure
+import arrow.core.raise.context.withError
 import arrow.core.serialization.NonEmptyListSerializer
 import arrow.core.toNonEmptyListOrThrow
 import arrow.fx.coroutines.parMapOrAccumulate
@@ -52,11 +55,11 @@ fun interface IssueKeyAttestation {
 sealed interface KeyAttestationIssuanceRequest {
     val nonce: Nonce?
     val supportedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>?
-    val preferredKeyStorageStatusPeriod: SecondsDuration?
+    val preferredKeyStorageStatusPeriod: Duration?
 
     sealed interface PlatformKeyAttestation<out PlatformKeyAttestation : Attestation> : KeyAttestationIssuanceRequest {
         val platformKeyAttestations: NonEmptyList<PlatformKeyAttestation>
-        val challenge: Base64UrlSafeByteArray
+        val challenge: ByteArray
 
         @Serializable
         data class Android(
@@ -78,11 +81,11 @@ sealed interface KeyAttestationIssuanceRequest {
                     other.preferredKeyStorageStatusPeriod == preferredKeyStorageStatusPeriod
 
             override fun hashCode(): Int {
-                var result = nonce?.hashCode() ?: 0
+                var result = nonce.hashCode()
                 result = 31 * result + platformKeyAttestations.hashCode()
                 result = 31 * result + challenge.contentHashCode()
-                result = 31 * result + (supportedSigningAlgorithms?.hashCode() ?: 0)
-                result = 31 * result + (preferredKeyStorageStatusPeriod?.hashCode() ?: 0)
+                result = 31 * result + supportedSigningAlgorithms.hashCode()
+                result = 31 * result + preferredKeyStorageStatusPeriod.hashCode()
                 return result
             }
         }
@@ -107,11 +110,11 @@ sealed interface KeyAttestationIssuanceRequest {
                     other.preferredKeyStorageStatusPeriod == preferredKeyStorageStatusPeriod
 
             override fun hashCode(): Int {
-                var result = nonce?.hashCode() ?: 0
+                var result = nonce.hashCode()
                 result = 31 * result + platformKeyAttestations.hashCode()
                 result = 31 * result + challenge.contentHashCode()
-                result = 31 * result + (supportedSigningAlgorithms?.hashCode() ?: 0)
-                result = 31 * result + (preferredKeyStorageStatusPeriod?.hashCode() ?: 0)
+                result = 31 * result + supportedSigningAlgorithms.hashCode()
+                result = 31 * result + preferredKeyStorageStatusPeriod.hashCode()
                 return result
             }
         }
