@@ -35,6 +35,10 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+//
+// Hoplite can only use data classes and @JvmInline value classes.
+//
+
 internal data class WalletProviderConfiguration(
     val server: ServerConfiguration = ServerConfiguration(),
     val database: DatabaseConfiguration,
@@ -120,7 +124,7 @@ internal data class AndroidKeyAttestationConfiguration(
 ) {
     data class ApplicationConfiguration(
         val packageName: PackageName,
-        val signingCertificateDigests: NonEmptyList<Base64UrlSafeByteArray>,
+        val signingCertificateDigests: NonEmptyList<ByteArray>,
     ) {
         typealias PackageName = NonBlankString
     }

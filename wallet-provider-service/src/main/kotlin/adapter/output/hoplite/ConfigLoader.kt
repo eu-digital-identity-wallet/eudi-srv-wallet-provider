@@ -26,7 +26,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlinx.serialization.json.JsonPrimitive
 
-internal fun <T : Any> ConfigLoader.Companion.loadConfigOrThrow(
+internal companion fun <T : Any> ConfigLoader.loadConfigOrThrow(
     klass: KClass<T>,
     prefix: String? = null,
 ): T =
@@ -38,7 +38,7 @@ internal fun <T : Any> ConfigLoader.Companion.loadConfigOrThrow(
         .build()
         .loadConfigOrThrow(klass, emptyList(), prefix)
 
-internal inline fun <reified T : Any> ConfigLoader.Companion.loadConfigOrThrow(
+internal companion inline fun <reified T : Any> ConfigLoader.loadConfigOrThrow(
     prefix: String? = null,
 ): T = loadConfigOrThrow(T::class, prefix)
 

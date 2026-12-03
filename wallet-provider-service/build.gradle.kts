@@ -121,7 +121,9 @@ kotlin {
             freeCompilerArgs.addAll(
                 "-Xjsr305=strict",
                 "-Xcollection-literals",
+                "-Xcompanion-blocks-and-extensions",
                 "-Xexplicit-context-arguments",
+                "-Xfull-value-classes",
                 "-Xname-based-destructuring=complete",
                 "-Xreturn-value-checker=full",
                 "-Xstrict-equality-for-structural-classes",

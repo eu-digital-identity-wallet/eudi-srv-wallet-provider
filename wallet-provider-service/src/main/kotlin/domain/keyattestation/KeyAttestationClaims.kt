@@ -31,7 +31,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class KeyAttestationClaims(
+internal value class KeyAttestationClaims(
     @Required @SerialName(RFC7519.ISSUED_AT) val issuedAt: EpochSecondsInstant,
     @Required @SerialName(RFC7519.EXPIRES_AT) val expiresAt: EpochSecondsInstant,
     @Required
@@ -53,7 +53,7 @@ internal data class KeyAttestationClaims(
 )
 
 @Serializable
-internal data class KeyStorageStatus(
+internal value class KeyStorageStatus(
     @Required @SerialName(TokenStatusList.STATUS) val status: Status,
     @Required @SerialName(RFC7519.EXPIRES_AT) val exp: EpochSecondsInstant,
 )
@@ -69,17 +69,23 @@ internal value class AttackPotentialResistance(
 
     override fun toString(): String = value
 
-    companion object {
-        val Iso18045High: AttackPotentialResistance =
-            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_HIGH)
-        val Iso18045Moderate: AttackPotentialResistance =
-            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_MODERATE)
-        val Iso18045EnhancedBasic: AttackPotentialResistance =
-            AttackPotentialResistance(
-                OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC,
-            )
-        val Iso18045Basic: AttackPotentialResistance =
-            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_BASIC)
+    companion {
+        val Iso18045High: AttackPotentialResistance
+            get() = AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_HIGH)
+
+        val Iso18045Moderate: AttackPotentialResistance
+            get() =
+                AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_MODERATE)
+
+        val Iso18045EnhancedBasic: AttackPotentialResistance
+            get() =
+                AttackPotentialResistance(
+                    OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC,
+                )
+
+        val Iso18045Basic: AttackPotentialResistance
+            get() =
+                AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_BASIC)
     }
 }
 
