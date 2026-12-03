@@ -64,41 +64,56 @@ private suspend inline fun <reified T : WalletInstanceAttestationIssuanceRequest
 }
 
 private fun Logger.warn(failure: WalletInstanceAttestationIssuanceFailure) {
+    class ErrorAndCause(
+        val error: String,
+        val cause: Throwable?,
+    )
+
     val (error, cause) =
         when (failure) {
             is WalletInstanceAttestationIssuanceFailure.UnsupportedSigningAlgorithms -> {
-                "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                    "Unsupported signing algorithms. Supported: ${failure.supportedSigningAlgorithm.identifier}, " +
-                    "requested: ${failure.requestedSigningAlgorithms.joinToString { it.identifier } }" to
-                    null
+                ErrorAndCause(
+                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                        "Unsupported signing algorithms. Supported: ${failure.supportedSigningAlgorithm.identifier}, " +
+                        "requested: ${failure.requestedSigningAlgorithms.joinToString { it.identifier } }",
+                    null,
+                )
             }
 
             is WalletInstanceAttestationIssuanceFailure.InvalidChallenge -> {
-                "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                    "Challenge is not valid: ${failure.error}" to
-                    failure.cause
+                ErrorAndCause(
+                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                        "Challenge is not valid: ${failure.error}",
+                    failure.cause,
+                )
             }
 
             is WalletInstanceAttestationIssuanceFailure.InvalidPlatformKeyAttestation -> {
                 when (val platformKeyAttestationFailure = failure.error) {
                     is PlatformKeyAttestationValidationFailure.InvalidPlatformKeyAttestation -> {
-                        "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                            "Platform Key Attestation is not valid: ${platformKeyAttestationFailure.error}" to
-                            platformKeyAttestationFailure.cause
+                        ErrorAndCause(
+                            "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                                "Platform Key Attestation is not valid: ${platformKeyAttestationFailure.error}",
+                            platformKeyAttestationFailure.cause,
+                        )
                     }
 
                     is PlatformKeyAttestationValidationFailure.UnsupportedPlatformAttestedKey -> {
-                        "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                            "Platform Key Attestation contains an unsupported PublicKey: ${platformKeyAttestationFailure.error}" to
-                            platformKeyAttestationFailure.cause
+                        ErrorAndCause(
+                            "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                                "Platform Key Attestation contains an unsupported PublicKey: ${platformKeyAttestationFailure.error}",
+                            platformKeyAttestationFailure.cause,
+                        )
                     }
                 }
             }
 
             is WalletInstanceAttestationIssuanceFailure.UnsupportedPlatformAttestedKeyCurve -> {
-                "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                    "Platform Attested Key Curve is not supported: ${failure.curve.name}" to
-                    null
+                ErrorAndCause(
+                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                        "Platform Attested Key Curve is not supported: ${failure.curve.name}",
+                    null,
+                )
             }
         }
 

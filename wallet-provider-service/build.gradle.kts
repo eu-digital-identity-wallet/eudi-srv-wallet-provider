@@ -120,6 +120,11 @@ kotlin {
             )
             freeCompilerArgs.addAll(
                 "-Xjsr305=strict",
+                "-Xcollection-literals",
+                "-Xexplicit-context-arguments",
+                "-Xname-based-destructuring=complete",
+                "-Xreturn-value-checker=full",
+                "-Xstrict-equality-for-structural-classes",
             )
         }
     }
