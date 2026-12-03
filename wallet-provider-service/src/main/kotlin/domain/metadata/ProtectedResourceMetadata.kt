@@ -33,12 +33,18 @@ internal data class ProtectedResourceMetadata(
     @Required @SerialName(RFC9728.RESOURCE) val resource: Issuer,
     @Required @SerialName(RFC9728.JWKS_URI) val jwksUri: Url,
     @Required @SerialName(RFC9728.RESOURCE_NAME) val name: Name,
-    @Required @SerialName(RFC9728.RESOURCE_SIGNING_ALGORITHMS_SUPPORTED) @Serializable(with = NonEmptyListSerializer::class)
+    @Required
+    @SerialName(RFC9728.RESOURCE_SIGNING_ALGORITHMS_SUPPORTED)
+    @Serializable(with = NonEmptyListSerializer::class)
     val resourceSigningAlgorithmsSupported: NonEmptyList<JwsAlgorithm>,
-    @Required @SerialName(
+    @Required
+    @SerialName(
         AttestationBasedClientAuthentication.CLIENT_ATTESTATION_SIGNING_ALGORITHMS_SUPPORTED,
-    ) @Serializable(with = NonEmptyListSerializer::class)
+    )
+    @Serializable(with = NonEmptyListSerializer::class)
     val clientAttestationSigningAlgorithmsSupported: NonEmptyList<JwsAlgorithm>,
-    @Required @SerialName(OpenId4VCI.PROOF_SIGNING_ALGORITHMS_SUPPORTED) @Serializable(with = NonEmptyListSerializer::class)
+    @Required
+    @SerialName(OpenId4VCI.PROOF_SIGNING_ALGORITHMS_SUPPORTED)
+    @Serializable(with = NonEmptyListSerializer::class)
     val proofSigningAlgorithmsSupported: NonEmptyList<JwsAlgorithm>,
 )

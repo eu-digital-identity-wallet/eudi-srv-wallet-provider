@@ -37,8 +37,9 @@ internal data class WalletInstanceAttestationClaims(
     @SerialName(OpenId4VCI.WALLET_LINK) val walletLink: WalletLink? = null,
     @SerialName(TokenStatusList.STATUS) val status: Status? = null,
     @Required @SerialName(TS3.WALLET_VERSION) val walletVersion: WalletVersion,
-    @Required @SerialName(TS3.WALLET_SOLUTION_CERTIFICATION_INFORMATION) val walletSolutionCertificationInformation:
-        CertificationInformation,
+    @Required
+    @SerialName(TS3.WALLET_SOLUTION_CERTIFICATION_INFORMATION)
+    val walletSolutionCertificationInformation: CertificationInformation,
     @Required @SerialName(TS3.CLIENT_STATUS) val clientStatus: ClientStatus,
     @SerialName(OpenId4VP.WALLET_METADATA) val walletMetadata: WalletMetadata? = null,
 )
@@ -50,7 +51,9 @@ internal data class ClientStatus(
 )
 
 internal typealias WalletName = NonBlankString
+
 internal typealias WalletLink = Url
+
 internal typealias WalletVersion = NonBlankString
 
 /**

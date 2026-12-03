@@ -29,7 +29,9 @@ import io.ktor.http.*
 import java.time.format.DateTimeFormatter
 
 internal typealias ApiKey = NonBlankString
+
 internal typealias CountryCode = NonBlankString
+
 internal typealias StatusListName = NonBlankString
 
 internal fun AllocateStatusListToken(
@@ -40,32 +42,35 @@ internal fun AllocateStatusListToken(
     country: CountryCode,
     walletInstantAttestationStatusList: StatusListName,
     keyAttestationStatusList: StatusListName,
-): AllocateStatusListToken =
-    AllocateStatusListToken { statusList, expiresAt ->
-        httpClient
-            .submitForm(
-                serviceUrl.toString(),
-                Parameters.build {
-                    append("country", country.value)
-                    append(
-                        "doctype",
-                        when (statusList) {
-                            StatusList.WalletInstanceAttestation -> walletInstantAttestationStatusList.value
-                            StatusList.KeyAttestation -> keyAttestationStatusList.value
-                        },
-                    )
-                    append(
-                        "expiry_date",
-                        with(clock) { expiresAt.toZonedDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE) },
-                    )
-                },
-            ) {
-                expectSuccess = true
-                headers.apply {
-                    append(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded.toString())
-                    append(HttpHeaders.Accept, ContentType.Application.Json.toString())
-                    append("X-API-Key", apiKey.value)
-                }
-            }.body<Status>()
-            .statusList
-    }
+): AllocateStatusListToken = AllocateStatusListToken { statusList, expiresAt ->
+    httpClient
+        .submitForm(
+            serviceUrl.toString(),
+            Parameters.build {
+                append("country", country.value)
+                append(
+                    "doctype",
+                    when (statusList) {
+                        StatusList.WalletInstanceAttestation ->
+                            walletInstantAttestationStatusList.value
+                        StatusList.KeyAttestation -> keyAttestationStatusList.value
+                    },
+                )
+                append(
+                    "expiry_date",
+                    with(clock) {
+                        expiresAt.toZonedDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE)
+                    },
+                )
+            },
+        ) {
+            expectSuccess = true
+            headers.apply {
+                append(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded.toString())
+                append(HttpHeaders.Accept, ContentType.Application.Json.toString())
+                append("X-API-Key", apiKey.value)
+            }
+        }
+        .body<Status>()
+        .statusList
+}

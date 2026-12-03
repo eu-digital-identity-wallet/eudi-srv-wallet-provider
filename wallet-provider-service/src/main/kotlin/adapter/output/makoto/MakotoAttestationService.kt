@@ -16,6 +16,7 @@
 package eu.europa.ec.eudi.walletprovider.adapter.output.makoto
 
 import arrow.core.Ior
+import at.asitplus.attestation.AttestationService as MakotoAttestationService
 import at.asitplus.attestation.IosAttestationConfiguration
 import at.asitplus.attestation.Makoto
 import at.asitplus.attestation.android.AndroidAttestationConfiguration
@@ -23,7 +24,6 @@ import eu.europa.ec.eudi.walletprovider.config.IosKeyAttestationConfiguration.Ap
 import eu.europa.ec.eudi.walletprovider.config.PlatformKeyAttestationValidationConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.time.Clock
 import eu.europa.ec.eudi.walletprovider.domain.time.toKotlinClock
-import at.asitplus.attestation.AttestationService as MakotoAttestationService
 
 internal fun MakotoAttestationService(
     config: PlatformKeyAttestationValidationConfiguration,
@@ -34,18 +34,19 @@ internal fun MakotoAttestationService(
             AndroidAttestationConfiguration(
                 applications =
                     it.applications.map { application ->
-                        AndroidAttestationConfiguration.AppData
-                            .Builder(
+                        AndroidAttestationConfiguration.AppData.Builder(
                                 packageName = application.packageName.value,
                                 signerFingerprints = application.signingCertificateDigests,
-                            ).build()
+                            )
+                            .build()
                     },
                 requireStrongBox = it.strongBoxRequired,
                 allowBootloaderUnlock = it.unlockedBootloaderAllowed,
                 requireRollbackResistance = it.rollbackResistanceRequired,
                 ignoreLeafValidity = it.leafCertificateValidityIgnored,
                 verificationSecondsOffset = it.verificationSkew.inWholeSeconds,
-                attestationStatementValiditySeconds = it.attestationStatementValiditySkew.value.inWholeSeconds,
+                attestationStatementValiditySeconds =
+                    it.attestationStatementValiditySkew.value.inWholeSeconds,
                 disableHardwareAttestation = !it.hardwareAttestationEnabled,
                 enableSoftwareAttestation = it.softwareAttestationEnabled,
                 supremeParser = it.supremeParserEnabled,
@@ -57,19 +58,19 @@ internal fun MakotoAttestationService(
             IosAttestationConfiguration(
                 applications =
                     it.applications.map { application ->
-                        IosAttestationConfiguration.AppData
-                            .Builder(
+                        IosAttestationConfiguration.AppData.Builder(
                                 teamIdentifier = application.team.value,
                                 bundleIdentifier = application.bundle.value,
-                            ).sandbox(IosEnvironment.Sandbox == application.environment)
+                            )
+                            .sandbox(IosEnvironment.Sandbox == application.environment)
                             .build()
                     },
-                attestationStatementValiditySeconds = it.attestationStatementValiditySkew.value.inWholeSeconds,
+                attestationStatementValiditySeconds =
+                    it.attestationStatementValiditySkew.value.inWholeSeconds,
             )
         }
 
-    return Ior
-        .fromNullables(androidAttestation, iosAttestation)
+    return Ior.fromNullables(androidAttestation, iosAttestation)
         ?.fold(
             fa = { Makoto(it, clock.toKotlinClock(), config.verificationTimeSkew) },
             fb = { Makoto(it, clock.toKotlinClock(), config.verificationTimeSkew) },
@@ -81,5 +82,8 @@ internal fun MakotoAttestationService(
                     config.verificationTimeSkew,
                 )
             },
-        ) ?: error("At this point either androidAttestation or iosAttestation must have been configured")
+        )
+        ?: error(
+            "At this point either androidAttestation or iosAttestation must have been configured",
+        )
 }

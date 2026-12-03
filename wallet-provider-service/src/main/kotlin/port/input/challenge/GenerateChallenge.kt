@@ -40,15 +40,16 @@ internal class GenerateChallengeLive(
         val createdAt = clock.now()
         val expiresAt = createdAt + validity.value
         return Challenge(
-            secureRandom.nextBytes(length.value.toInt()),
-            createdAt = createdAt,
-            expiresAt = expiresAt,
-            false,
-        ).also {
-            runInTransaction {
-                challengeRepository.store(it)
+                secureRandom.nextBytes(length.value.toInt()),
+                createdAt = createdAt,
+                expiresAt = expiresAt,
+                false,
+            )
+            .also {
+                runInTransaction {
+                    challengeRepository.store(it)
+                }
             }
-        }
     }
 }
 

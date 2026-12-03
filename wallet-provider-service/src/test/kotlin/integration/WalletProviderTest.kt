@@ -30,10 +30,13 @@ import eu.europa.ec.eudi.walletprovider.domain.tokenstatuslist.Status
 import eu.europa.ec.eudi.walletprovider.domain.tokenstatuslist.StatusListToken
 import io.ktor.client.*
 import io.ktor.client.engine.mock.*
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation as ClientContentNegotiation
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.testing.*
+import java.nio.file.Path
+import kotlin.test.*
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -44,15 +47,13 @@ import org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import org.junit.jupiter.api.extension.*
 import org.slf4j.LoggerFactory
 import org.testcontainers.mysql.MySQLContainer
-import java.nio.file.Path
-import kotlin.test.*
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation as ClientContentNegotiation
 
 private val database by lazy {
     MySQLContainer("mysql:8.4.10")
         .withInitScripts(
             "schema.sql",
-        ).also {
+        )
+        .also {
             it.start()
         }
 }
@@ -61,17 +62,13 @@ private val MySQLContainer.r2dbcUrl: String
     get() = "r2dbc:pool:mysql://$host:$firstMappedPort/$databaseName"
 
 private class WalletProviderExtension :
-    BeforeAllCallback,
-    BeforeEachCallback,
-    AfterAllCallback,
-    ParameterResolver {
+    BeforeAllCallback, BeforeEachCallback, AfterAllCallback, ParameterResolver {
     private val clock = Clock.System
 
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            prettyPrint = true
-        }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        prettyPrint = true
+    }
 
     private val config =
         WalletProviderConfiguration(
@@ -93,7 +90,8 @@ private class WalletProviderExtension :
                 WalletInstanceAttestationConfiguration(
                     walletName = "EUDI Wallet".toNonBlankString(),
                     walletVersion = "1.0.0".toNonBlankString(),
-                    walletSolutionCertificationInformation = JsonPrimitive("https://github.com/eu-digital-identity-wallet"),
+                    walletSolutionCertificationInformation =
+                        JsonPrimitive("https://github.com/eu-digital-identity-wallet"),
                 ),
             keyAttestation =
                 KeyAttestationConfiguration(
@@ -106,19 +104,18 @@ private class WalletProviderExtension :
                 ),
         )
 
-    private val testApplication: TestApplication =
-        runBlocking {
-            TestApplication {
-                application {
-                    val httpClient = resource { HttpClient(config, json) }
-                    WalletProviderModule.configure(
-                        config,
-                        clock,
-                        httpClient,
-                    )
-                }
+    private val testApplication: TestApplication = runBlocking {
+        TestApplication {
+            application {
+                val httpClient = resource { HttpClient(config, json) }
+                WalletProviderModule.configure(
+                    config,
+                    clock,
+                    httpClient,
+                )
             }
         }
+    }
 
     private lateinit var httpClient: HttpClient
 
@@ -126,12 +123,11 @@ private class WalletProviderExtension :
         log.info("Starting TestApplication and creating HttpClient")
         runBlocking {
             testApplication.start()
-            httpClient =
-                testApplication.createClient {
-                    install(ClientContentNegotiation) {
-                        json(json)
-                    }
+            httpClient = testApplication.createClient {
+                install(ClientContentNegotiation) {
+                    json(json)
                 }
+            }
         }
     }
 
@@ -160,7 +156,9 @@ private class WalletProviderExtension :
         extensionContext: ExtensionContext,
     ): Boolean =
         HttpClient::class.java.isAssignableFrom(parameterContext.parameter.type) ||
-            WalletProviderConfiguration::class.java.isAssignableFrom(parameterContext.parameter.type) ||
+            WalletProviderConfiguration::class
+                .java
+                .isAssignableFrom(parameterContext.parameter.type) ||
             Clock::class.java.isAssignableFrom(parameterContext.parameter.type)
 
     override fun resolveParameter(
@@ -169,9 +167,14 @@ private class WalletProviderExtension :
     ): Any =
         when {
             HttpClient::class.java.isAssignableFrom(parameterContext.parameter.type) -> httpClient
-            WalletProviderConfiguration::class.java.isAssignableFrom(parameterContext.parameter.type) -> config
+            WalletProviderConfiguration::class
+                .java
+                .isAssignableFrom(parameterContext.parameter.type) -> config
             Clock::class.java.isAssignableFrom(parameterContext.parameter.type) -> clock
-            else -> throw ParameterResolutionException("Unsupported parameter type: ${parameterContext.parameter.type}")
+            else ->
+                throw ParameterResolutionException(
+                    "Unsupported parameter type: ${parameterContext.parameter.type}",
+                )
         }
 
     companion object {
@@ -183,43 +186,54 @@ private fun HttpClient(
     config: WalletProviderConfiguration,
     json: Json,
 ): HttpClient {
-    val engine =
-        MockEngine { request ->
-            when (request.url.toString()) {
-                config.tokenStatusListService.serviceUrl.toString() -> {
-                    assertEquals(HttpMethod.Post, request.method)
-                    assertEquals(ContentType.Application.Json.toString(), request.headers[HttpHeaders.Accept])
-                    assertEquals(config.tokenStatusListService.apiKey.value, request.headers["X-API-Key"])
+    val engine = MockEngine { request ->
+        when (request.url.toString()) {
+            config.tokenStatusListService.serviceUrl.toString() -> {
+                assertEquals(HttpMethod.Post, request.method)
+                assertEquals(
+                    ContentType.Application.Json.toString(),
+                    request.headers[HttpHeaders.Accept],
+                )
+                assertEquals(
+                    config.tokenStatusListService.apiKey.value,
+                    request.headers["X-API-Key"],
+                )
 
-                    val form = assertIs<FormDataContent>(request.body).formData
-                    assertEquals("FC", form["country"])
-                    assertTrue {
-                        form["doctype"] in
-                            setOf(
-                                AttestationBasedClientAuthentication.CLIENT_ATTESTATION_JWT_TYPE,
-                                OpenId4VCI.KEY_ATTESTATION_JWT_TYPE,
-                            )
-                    }
-                    assertNotNull(form["expiry_date"])
-
-                    respond(
-                        content =
-                            json.encodeToString(
-                                Status(StatusListToken(5u, Uri.parse("https://status.example.com/lists/10"))),
-                            ),
-                        status = HttpStatusCode.OK,
-                        headers =
-                            headersOf(
-                                HttpHeaders.ContentType to listOf(ContentType.Application.Json.toString()),
-                            ),
-                    )
+                val form = assertIs<FormDataContent>(request.body).formData
+                assertEquals("FC", form["country"])
+                assertTrue {
+                    form["doctype"] in
+                        setOf(
+                            AttestationBasedClientAuthentication.CLIENT_ATTESTATION_JWT_TYPE,
+                            OpenId4VCI.KEY_ATTESTATION_JWT_TYPE,
+                        )
                 }
+                assertNotNull(form["expiry_date"])
 
-                else -> {
-                    fail("Unexpected request: ${request.url}")
-                }
+                respond(
+                    content =
+                        json.encodeToString(
+                            Status(
+                                StatusListToken(
+                                    5u,
+                                    Uri.parse("https://status.example.com/lists/10"),
+                                ),
+                            ),
+                        ),
+                    status = HttpStatusCode.OK,
+                    headers =
+                        headersOf(
+                            HttpHeaders.ContentType to
+                                listOf(ContentType.Application.Json.toString()),
+                        ),
+                )
+            }
+
+            else -> {
+                fail("Unexpected request: ${request.url}")
             }
         }
+    }
 
     return HttpClient(engine) {
         install(ClientContentNegotiation) {
@@ -228,5 +242,4 @@ private fun HttpClient(
     }
 }
 
-@ExtendWith(WalletProviderExtension::class)
-internal abstract class WalletProviderTest
+@ExtendWith(WalletProviderExtension::class) internal abstract class WalletProviderTest

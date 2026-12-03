@@ -99,7 +99,9 @@ internal data class PlatformKeyAttestationValidationConfiguration(
     val verificationTimeSkew: Duration = 0.seconds,
 ) {
     init {
-        require(null != android || null != ios) { "At least one type of platform Key Attestation must be enabled" }
+        require(null != android || null != ios) {
+            "At least one type of platform Key Attestation must be enabled"
+        }
     }
 }
 
@@ -110,7 +112,8 @@ internal data class AndroidKeyAttestationConfiguration(
     val rollbackResistanceRequired: Boolean = false,
     val leafCertificateValidityIgnored: Boolean = false,
     val verificationSkew: Duration = 0.seconds,
-    val attestationStatementValiditySkew: ZeroOrPositiveDuration = ZeroOrPositiveDuration(5.minutes),
+    val attestationStatementValiditySkew: ZeroOrPositiveDuration =
+        ZeroOrPositiveDuration(5.minutes),
     val hardwareAttestationEnabled: Boolean = true,
     val softwareAttestationEnabled: Boolean = false,
     val supremeParserEnabled: Boolean = false,
@@ -125,7 +128,8 @@ internal data class AndroidKeyAttestationConfiguration(
 
 internal data class IosKeyAttestationConfiguration(
     val applications: NonEmptyList<ApplicationConfiguration>,
-    val attestationStatementValiditySkew: ZeroOrPositiveDuration = ZeroOrPositiveDuration(5.minutes),
+    val attestationStatementValiditySkew: ZeroOrPositiveDuration =
+        ZeroOrPositiveDuration(5.minutes),
 ) {
     data class ApplicationConfiguration(
         val team: TeamIdentifier,
@@ -133,6 +137,7 @@ internal data class IosKeyAttestationConfiguration(
         val environment: IosEnvironment = IosEnvironment.Production,
     ) {
         typealias TeamIdentifier = NonBlankString
+
         typealias BundleIdentifier = NonBlankString
 
         enum class IosEnvironment {
@@ -167,9 +172,9 @@ internal data class TokenStatusListServiceConfiguration(
     val apiKey: Secret,
     val country: CountryCode = "FC".toNonBlankString(),
     val walletInstanceAttestationStatusList: StatusListName =
-        AttestationBasedClientAuthentication.CLIENT_ATTESTATION_JWT_TYPE
-            .toNonBlankString(),
-    val keyAttestationStatusList: StatusListName = OpenId4VCI.KEY_ATTESTATION_JWT_TYPE.toNonBlankString(),
+        AttestationBasedClientAuthentication.CLIENT_ATTESTATION_JWT_TYPE.toNonBlankString(),
+    val keyAttestationStatusList: StatusListName =
+        OpenId4VCI.KEY_ATTESTATION_JWT_TYPE.toNonBlankString(),
 )
 
 internal data class IssuerConfiguration(

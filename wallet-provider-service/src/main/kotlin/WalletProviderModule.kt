@@ -82,7 +82,10 @@ private fun configureServerPlugins(swaggerUiConfiguration: SwaggerUiConfiguratio
         }
 
         routing {
-            swaggerUI(path = swaggerUiConfiguration.path.value, swaggerFile = "openapi/openapi.json")
+            swaggerUI(
+                path = swaggerUiConfiguration.path.value,
+                swaggerFile = "openapi/openapi.json",
+            )
             get("/") {
                 call.respondRedirect(swaggerUiConfiguration.path.value)
             }

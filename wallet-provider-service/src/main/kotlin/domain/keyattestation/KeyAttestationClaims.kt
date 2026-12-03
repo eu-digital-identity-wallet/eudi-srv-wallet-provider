@@ -34,27 +34,28 @@ import kotlinx.serialization.Serializable
 internal data class KeyAttestationClaims(
     @Required @SerialName(RFC7519.ISSUED_AT) val issuedAt: EpochSecondsInstant,
     @Required @SerialName(RFC7519.EXPIRES_AT) val expiresAt: EpochSecondsInstant,
-    @Required @Serializable(with = NonEmptyListSerializer::class) @SerialName(OpenId4VCI.ATTESTED_KEYS)
+    @Required
+    @Serializable(with = NonEmptyListSerializer::class)
+    @SerialName(OpenId4VCI.ATTESTED_KEYS)
     val attestedKeys: NonEmptyList<JsonWebKeyECCryptoPublicKey>,
-    @Required @Serializable(with = NonEmptyListSerializer::class) @SerialName(OpenId4VCI.KEY_STORAGE)
+    @Required
+    @Serializable(with = NonEmptyListSerializer::class)
+    @SerialName(OpenId4VCI.KEY_STORAGE)
     val keyStorage: NonEmptyList<AttackPotentialResistance>,
-    @Required @Serializable(with = NonEmptyListSerializer::class) @SerialName(OpenId4VCI.USER_AUTHENTICATION)
+    @Required
+    @Serializable(with = NonEmptyListSerializer::class)
+    @SerialName(OpenId4VCI.USER_AUTHENTICATION)
     val userAuthentication: NonEmptyList<AttackPotentialResistance>,
     @Required @SerialName(OpenId4VCI.CERTIFICATION) val certification: Url,
     @SerialName(OpenId4VCI.NONCE) val nonce: Nonce? = null,
     @SerialName(TokenStatusList.STATUS) val status: Status? = null,
-    @Required @SerialName(TS3.KEY_STORAGE_STATUS)
-    val keyStorageStatus: KeyStorageStatus,
+    @Required @SerialName(TS3.KEY_STORAGE_STATUS) val keyStorageStatus: KeyStorageStatus,
 )
 
 @Serializable
 internal data class KeyStorageStatus(
-    @Required
-    @SerialName(TokenStatusList.STATUS)
-    val status: Status,
-    @Required
-    @SerialName(RFC7519.EXPIRES_AT)
-    val exp: EpochSecondsInstant,
+    @Required @SerialName(TokenStatusList.STATUS) val status: Status,
+    @Required @SerialName(RFC7519.EXPIRES_AT) val exp: EpochSecondsInstant,
 )
 
 @JvmInline
@@ -69,12 +70,16 @@ internal value class AttackPotentialResistance(
     override fun toString(): String = value
 
     companion object {
-        val Iso18045High: AttackPotentialResistance = AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_HIGH)
+        val Iso18045High: AttackPotentialResistance =
+            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_HIGH)
         val Iso18045Moderate: AttackPotentialResistance =
             AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_MODERATE)
         val Iso18045EnhancedBasic: AttackPotentialResistance =
-            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC)
-        val Iso18045Basic: AttackPotentialResistance = AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_BASIC)
+            AttackPotentialResistance(
+                OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_ENHANCED_BASIC,
+            )
+        val Iso18045Basic: AttackPotentialResistance =
+            AttackPotentialResistance(OpenId4VCI.ATTACK_POTENTIAL_RESISTANCE_ISO_18045_BASIC)
     }
 }
 

@@ -24,7 +24,9 @@ internal data class Challenge(
     val unused: Boolean,
 ) {
     init {
-        require(value.size in MIN_LENGTH..MAX_LENGTH) { "value must be between $MIN_LENGTH and $MAX_LENGTH bytes long" }
+        require(value.size in MIN_LENGTH..MAX_LENGTH) {
+            "value must be between $MIN_LENGTH and $MAX_LENGTH bytes long"
+        }
         require(createdAt <= expiresAt) { "createdAt must be less or equal to expiresAt" }
     }
 

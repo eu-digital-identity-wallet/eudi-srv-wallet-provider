@@ -88,19 +88,19 @@ dependencies {
 }
 
 abstract class VirtualPlatformAlignmentRule
-    @Inject
-    constructor(
-        private val group: String,
-        private val artifact: String,
-    ) : ComponentMetadataRule {
-        override fun execute(context: ComponentMetadataContext) {
-            context.details.run {
-                if (group == id.group) {
-                    belongsTo("$group:$artifact:${id.version}", true)
-                }
+@Inject
+constructor(
+    private val group: String,
+    private val artifact: String,
+) : ComponentMetadataRule {
+    override fun execute(context: ComponentMetadataContext) {
+        context.details.run {
+            if (group == id.group) {
+                belongsTo("$group:$artifact:${id.version}", true)
             }
         }
     }
+}
 
 kotlin {
     jvmToolchain {
@@ -132,12 +132,12 @@ kotlin {
 
 spotless {
     kotlin {
-        ktlint(libs.versions.ktlint.get())
+        ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle()
         licenseHeaderFile(rootProject.layout.projectDirectory.file("FileHeader.txt"))
     }
 
     kotlinGradle {
-        ktlint(libs.versions.ktlint.get())
+        ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle()
     }
 }
 
@@ -153,35 +153,32 @@ jib {
     }
 
     container {
-        labels =
-            buildMap {
-                fun String.fromEnvironmentVariable(variable: String) {
-                    System.getenv(variable)?.let {
-                        this@buildMap[this@fromEnvironmentVariable] = it
-                    }
+        labels = buildMap {
+            fun String.fromEnvironmentVariable(variable: String) {
+                System.getenv(variable)?.let {
+                    this@buildMap[this@fromEnvironmentVariable] = it
                 }
-
-                "org.opencontainers.image.created".fromEnvironmentVariable("OCI_CREATED")
-                "org.opencontainers.image.description".fromEnvironmentVariable("OCI_DESCRIPTION")
-                "org.opencontainers.image.licenses".fromEnvironmentVariable("OCI_LICENSES")
-                "org.opencontainers.image.revision".fromEnvironmentVariable("OCI_REVISION")
-                "org.opencontainers.image.source".fromEnvironmentVariable("OCI_SOURCE")
-                "org.opencontainers.image.title".fromEnvironmentVariable("OCI_TITLE")
-                "org.opencontainers.image.url".fromEnvironmentVariable("OCI_URL")
-                "org.opencontainers.image.version".fromEnvironmentVariable("OCI_VERSION")
-                "org.opencontainers.image.authors".fromEnvironmentVariable("OCI_AUTHORS")
-                "org.opencontainers.image.ref.name".fromEnvironmentVariable("OCI_REF_NAME")
-                "org.opencontainers.image.vendor".fromEnvironmentVariable("OCI_VENDOR")
             }
+
+            "org.opencontainers.image.created".fromEnvironmentVariable("OCI_CREATED")
+            "org.opencontainers.image.description".fromEnvironmentVariable("OCI_DESCRIPTION")
+            "org.opencontainers.image.licenses".fromEnvironmentVariable("OCI_LICENSES")
+            "org.opencontainers.image.revision".fromEnvironmentVariable("OCI_REVISION")
+            "org.opencontainers.image.source".fromEnvironmentVariable("OCI_SOURCE")
+            "org.opencontainers.image.title".fromEnvironmentVariable("OCI_TITLE")
+            "org.opencontainers.image.url".fromEnvironmentVariable("OCI_URL")
+            "org.opencontainers.image.version".fromEnvironmentVariable("OCI_VERSION")
+            "org.opencontainers.image.authors".fromEnvironmentVariable("OCI_AUTHORS")
+            "org.opencontainers.image.ref.name".fromEnvironmentVariable("OCI_REF_NAME")
+            "org.opencontainers.image.vendor".fromEnvironmentVariable("OCI_VENDOR")
+        }
     }
 
     extraDirectories {
         paths {
             path {
                 setFrom(
-                    rootProject.layout.projectDirectory
-                        .dir("openapi")
-                        .asFile,
+                    rootProject.layout.projectDirectory.dir("openapi").asFile,
                 )
                 into = "/openapi"
                 includes = listOf("openapi.json")

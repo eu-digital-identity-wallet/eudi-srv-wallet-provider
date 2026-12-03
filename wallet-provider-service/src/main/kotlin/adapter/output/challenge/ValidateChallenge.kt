@@ -27,19 +27,18 @@ import eu.europa.ec.eudi.walletprovider.port.output.persistence.RunInTransaction
 internal fun ValidateChallenge(
     runInTransaction: RunInTransaction,
     challengeRepository: ChallengeRepository,
-): ValidateChallenge =
-    ValidateChallenge { value, at ->
-        runInTransaction {
-            val challenge =
-                ensureNotNull(challengeRepository.findByValueAndLock(value)) {
-                    ChallengeValidationFailure("Challenge is not valid.".toNonBlankString())
-                }
-            ensure(challenge.unused) {
-                ChallengeValidationFailure("Challenge has already been used.".toNonBlankString())
+): ValidateChallenge = ValidateChallenge { value, at ->
+    runInTransaction {
+        val challenge =
+            ensureNotNull(challengeRepository.findByValueAndLock(value)) {
+                ChallengeValidationFailure("Challenge is not valid.".toNonBlankString())
             }
-            ensure(challenge.isActive(at)) {
-                ChallengeValidationFailure("Challenge is not active.".toNonBlankString())
-            }
-            challengeRepository.store(challenge.copy(unused = false))
+        ensure(challenge.unused) {
+            ChallengeValidationFailure("Challenge has already been used.".toNonBlankString())
         }
+        ensure(challenge.isActive(at)) {
+            ChallengeValidationFailure("Challenge is not active.".toNonBlankString())
+        }
+        challengeRepository.store(challenge.copy(unused = false))
     }
+}

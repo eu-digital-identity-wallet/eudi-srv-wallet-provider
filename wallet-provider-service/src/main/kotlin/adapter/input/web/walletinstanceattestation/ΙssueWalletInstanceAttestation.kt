@@ -36,10 +36,14 @@ internal fun Route.issueWalletInstanceAttestation() {
     route("/wallet-instance-attestation") {
         route("/platform-key-attestation") {
             post("/android") {
-                issueWalletInstanceAttestation<WalletInstanceAttestationIssuanceRequest.PlatformKeyAttestation.Android>()
+                issueWalletInstanceAttestation<
+                    WalletInstanceAttestationIssuanceRequest.PlatformKeyAttestation.Android,
+                >()
             }
             post("/ios") {
-                issueWalletInstanceAttestation<WalletInstanceAttestationIssuanceRequest.PlatformKeyAttestation.Ios>()
+                issueWalletInstanceAttestation<
+                    WalletInstanceAttestationIssuanceRequest.PlatformKeyAttestation.Ios,
+                >()
             }
         }
         post("/jwk") {
@@ -49,71 +53,68 @@ internal fun Route.issueWalletInstanceAttestation() {
 }
 
 context(context: WalletProviderContext)
-private suspend inline fun <reified T : WalletInstanceAttestationIssuanceRequest> RoutingContext.issueWalletInstanceAttestation() {
+private suspend inline fun <reified T : WalletInstanceAttestationIssuanceRequest> RoutingContext
+    .issueWalletInstanceAttestation() {
     val request = call.receive<T>()
-    WalletInstanceAttestationRoutes.logger.info("Received WalletInstanceAttestationIssuanceRequest: {}", request)
+    WalletInstanceAttestationRoutes.logger.info(
+        "Received WalletInstanceAttestationIssuanceRequest: {}",
+        request,
+    )
 
     effect {
         val walletInstanceAttestation = context.issueWalletInstanceAttestation(request)
-        WalletInstanceAttestationRoutes.logger.info("Successfully issued WalletInstanceAttestation: {}", walletInstanceAttestation)
-        call.respond(HttpStatusCode.OK, walletInstanceAttestation.toWalletInstanceAttestationResponse())
-    }.getOrElse { failure ->
-        WalletInstanceAttestationRoutes.logger.warn(failure)
-        call.respond(HttpStatusCode.BadRequest, failure.toWalletInstanceAttestationErrorResponse())
+        WalletInstanceAttestationRoutes.logger.info(
+            "Successfully issued WalletInstanceAttestation: {}",
+            walletInstanceAttestation,
+        )
+        call.respond(
+            HttpStatusCode.OK,
+            walletInstanceAttestation.toWalletInstanceAttestationResponse(),
+        )
     }
+        .getOrElse { failure ->
+            WalletInstanceAttestationRoutes.logger.warn(failure)
+            call.respond(
+                HttpStatusCode.BadRequest,
+                failure.toWalletInstanceAttestationErrorResponse(),
+            )
+        }
 }
 
 private fun Logger.warn(failure: WalletInstanceAttestationIssuanceFailure) {
-    class ErrorAndCause(
-        val error: String,
-        val cause: Throwable?,
-    )
-
-    val (error, cause) =
+    val [error, cause] =
         when (failure) {
             is WalletInstanceAttestationIssuanceFailure.UnsupportedSigningAlgorithms -> {
-                ErrorAndCause(
-                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                        "Unsupported signing algorithms. Supported: ${failure.supportedSigningAlgorithm.identifier}, " +
-                        "requested: ${failure.requestedSigningAlgorithms.joinToString { it.identifier } }",
-                    null,
-                )
+                "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                    "Unsupported signing algorithms. Supported: ${failure.supportedSigningAlgorithm.identifier}, " +
+                    "requested: ${failure.requestedSigningAlgorithms.joinToString { it.identifier } }" to
+                    null
             }
 
             is WalletInstanceAttestationIssuanceFailure.InvalidChallenge -> {
-                ErrorAndCause(
-                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                        "Challenge is not valid: ${failure.error}",
-                    failure.cause,
-                )
+                "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                    "Challenge is not valid: ${failure.error}" to failure.cause
             }
 
             is WalletInstanceAttestationIssuanceFailure.InvalidPlatformKeyAttestation -> {
                 when (val platformKeyAttestationFailure = failure.error) {
                     is PlatformKeyAttestationValidationFailure.InvalidPlatformKeyAttestation -> {
-                        ErrorAndCause(
-                            "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                                "Platform Key Attestation is not valid: ${platformKeyAttestationFailure.error}",
-                            platformKeyAttestationFailure.cause,
-                        )
+                        "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                            "Platform Key Attestation is not valid: ${platformKeyAttestationFailure.error}" to
+                            platformKeyAttestationFailure.cause
                     }
 
                     is PlatformKeyAttestationValidationFailure.UnsupportedPlatformAttestedKey -> {
-                        ErrorAndCause(
-                            "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                                "Platform Key Attestation contains an unsupported PublicKey: ${platformKeyAttestationFailure.error}",
-                            platformKeyAttestationFailure.cause,
-                        )
+                        "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                            "Platform Key Attestation contains an unsupported PublicKey: ${platformKeyAttestationFailure.error}" to
+                            platformKeyAttestationFailure.cause
                     }
                 }
             }
 
             is WalletInstanceAttestationIssuanceFailure.UnsupportedPlatformAttestedKeyCurve -> {
-                ErrorAndCause(
-                    "WalletInstanceAttestationIssuanceRequest validation failed, " +
-                        "Platform Attested Key Curve is not supported: ${failure.curve.name}",
-                    null,
-                )
+                "WalletInstanceAttestationIssuanceRequest validation failed, " +
+                    "Platform Attested Key Curve is not supported: ${failure.curve.name}" to null
             }
         }
 
@@ -124,28 +125,21 @@ private fun Logger.warn(failure: WalletInstanceAttestationIssuanceFailure) {
 private data class WalletInstanceAttestationResponse(
     @Required val walletInstanceAttestation: String,
 ) {
-    constructor(walletInstanceAttestation: WalletInstanceAttestation) : this(walletInstanceAttestation.toString())
+    constructor(
+        walletInstanceAttestation: WalletInstanceAttestation,
+    ) : this(walletInstanceAttestation.toString())
 }
 
-private fun WalletInstanceAttestation.toWalletInstanceAttestationResponse(): WalletInstanceAttestationResponse =
-    WalletInstanceAttestationResponse(this)
+private fun WalletInstanceAttestation.toWalletInstanceAttestationResponse():
+    WalletInstanceAttestationResponse = WalletInstanceAttestationResponse(this)
 
 @Serializable
 private enum class WalletInstanceAttestationError {
-    @SerialName("unsupported_signing_algorithms")
-    UnsupportedSigningAlgorithms,
-
-    @SerialName("invalid_challenge")
-    InvalidChallenge,
-
-    @SerialName("invalid_platform_key_attestation")
-    InvalidPlatformKeyAttestation,
-
-    @SerialName("unsupported_platform_attested_key")
-    UnsupportedPlatformAttestedKey,
-
-    @SerialName("unsupported_platform_attested_key_curve")
-    UnsupportedPlatformAttestedKeyCurve,
+    @SerialName("unsupported_signing_algorithms") UnsupportedSigningAlgorithms,
+    @SerialName("invalid_challenge") InvalidChallenge,
+    @SerialName("invalid_platform_key_attestation") InvalidPlatformKeyAttestation,
+    @SerialName("unsupported_platform_attested_key") UnsupportedPlatformAttestedKey,
+    @SerialName("unsupported_platform_attested_key_curve") UnsupportedPlatformAttestedKeyCurve,
 }
 
 @Serializable
@@ -153,7 +147,8 @@ private data class WalletInstanceAttestationErrorResponse(
     @Required val error: WalletInstanceAttestationError,
 )
 
-private fun WalletInstanceAttestationIssuanceFailure.toWalletInstanceAttestationErrorResponse(): WalletInstanceAttestationErrorResponse =
+private fun WalletInstanceAttestationIssuanceFailure.toWalletInstanceAttestationErrorResponse():
+    WalletInstanceAttestationErrorResponse =
     when (this) {
         is WalletInstanceAttestationIssuanceFailure.UnsupportedSigningAlgorithms -> {
             WalletInstanceAttestationError.UnsupportedSigningAlgorithms

@@ -44,9 +44,11 @@ internal val R2dbcDatabase.forUpdateOption: ForUpdateOption
         when (dialect) {
             is H2Dialect -> ForUpdateOption.ForUpdate
             is MariaDBDialect -> ForUpdateOption.ForUpdate
-            is MysqlDialect -> ForUpdateOption.MySQL.ForUpdate(mode = ForUpdateOption.MySQL.MODE.NO_WAIT)
+            is MysqlDialect ->
+                ForUpdateOption.MySQL.ForUpdate(mode = ForUpdateOption.MySQL.MODE.NO_WAIT)
             is OracleDialect -> ForUpdateOption.Oracle.ForUpdateNoWait
-            is PostgreSQLDialect -> ForUpdateOption.PostgreSQL.ForUpdate(mode = ForUpdateOption.PostgreSQL.MODE.NO_WAIT)
+            is PostgreSQLDialect ->
+                ForUpdateOption.PostgreSQL.ForUpdate(mode = ForUpdateOption.PostgreSQL.MODE.NO_WAIT)
             is SQLServerDialect -> ForUpdateOption.ForUpdate
             else -> error("Unsupported database dialect: $dialect")
         }
