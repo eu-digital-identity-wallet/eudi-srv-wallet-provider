@@ -30,16 +30,15 @@ fun ValidatePlatformKeyAttestation(makotoAttestationService: MakotoAttestationSe
     ValidatePlatformKeyAttestation { unvalidatedKeyAttestation, challenge ->
         val verificationResult = makotoAttestationService.verifyKeyAttestation(unvalidatedKeyAttestation, challenge)
 
-        if (!verificationResult.isSuccess) {
+        ensure(verificationResult.isSuccess) {
             val errorDetails = verificationResult.details as AttestationResult.Error
             val error = errorDetails.explanation.toNonBlankString()
-            raise(
-                PlatformKeyAttestationValidationFailure
-                    .InvalidPlatformKeyAttestation(
-                        error,
-                        errorDetails.cause,
-                    ),
-            )
+
+            PlatformKeyAttestationValidationFailure
+                .InvalidPlatformKeyAttestation(
+                    error,
+                    errorDetails.cause,
+                )
         }
 
         val publicKey = checkNotNull(verificationResult.attestedPublicKey)

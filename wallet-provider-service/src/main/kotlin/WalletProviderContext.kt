@@ -18,6 +18,7 @@ package eu.europa.ec.eudi.walletprovider
 import arrow.core.right
 import at.asitplus.attestation.NoopAttestationService
 import com.eygraber.uri.Url
+import eu.europa.ec.eudi.walletprovider.adapter.output.challenge.ValidateChallenge
 import eu.europa.ec.eudi.walletprovider.adapter.output.exposed.R2dbcDatabase
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.JwsSigner
 import eu.europa.ec.eudi.walletprovider.adapter.output.jose.SignJwt

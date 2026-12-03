@@ -22,7 +22,6 @@ import at.asitplus.signum.indispensable.josef.JwsCompactTyped
 import at.asitplus.signum.supreme.sign.EphemeralKey
 import eu.europa.ec.eudi.walletprovider.config.WalletProviderConfiguration
 import eu.europa.ec.eudi.walletprovider.domain.JsonWebKeySet
-import eu.europa.ec.eudi.walletprovider.domain.SecondsDuration
 import eu.europa.ec.eudi.walletprovider.domain.keyattestation.KeyAttestation
 import eu.europa.ec.eudi.walletprovider.domain.keyattestation.KeyAttestationClaims
 import eu.europa.ec.eudi.walletprovider.domain.keyattestation.Nonce
@@ -105,7 +104,7 @@ class IssueKeyAttestationTest : WalletProviderTest() {
 
 private fun HttpClient.runKeyAttestationTestCase(
     nonce: Nonce? = null,
-    preferredKeyStorageStatusPeriod: SecondsDuration? = null,
+    preferredKeyStorageStatusPeriod: Duration? = null,
     assertions: suspend (KeyAttestation) -> Unit,
 ): TestResult =
     runTestWithRealTime {
