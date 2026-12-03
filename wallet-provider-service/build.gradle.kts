@@ -1,7 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -115,11 +113,7 @@ kotlin {
 
     target {
         compilerOptions {
-            javaParameters = true
-            jvmDefault = JvmDefaultMode.ENABLE
             jvmTarget = JvmTarget.fromTarget(libs.versions.java.get())
-            apiVersion = KotlinVersion.DEFAULT
-            languageVersion = KotlinVersion.DEFAULT
             optIn.addAll(
                 "at.asitplus.attestation.DisabledAttestation",
                 "com.sksamuel.hoplite.ExperimentalHoplite",
