@@ -13,11 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package eu.europa.ec.eudi.walletprovider
+package eu.europa.ec.eudi.walletprovider.integration
 
 import com.eygraber.uri.Uri
 import com.eygraber.uri.Url
 import com.sksamuel.hoplite.Secret
+import eu.europa.ec.eudi.walletprovider.WalletProviderModule
 import eu.europa.ec.eudi.walletprovider.adapter.output.ktor.server.resource
 import eu.europa.ec.eudi.walletprovider.adapter.output.persistence.challenge.Challenges
 import eu.europa.ec.eudi.walletprovider.config.*
