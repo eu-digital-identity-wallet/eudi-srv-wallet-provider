@@ -120,6 +120,7 @@ kotlin {
             )
             freeCompilerArgs.addAll(
                 "-Xjsr305=strict",
+                "-Xconsistent-data-class-copy-visibility",
                 "-Xcollection-literals",
                 "-Xexplicit-context-arguments",
                 "-Xname-based-destructuring=complete",
