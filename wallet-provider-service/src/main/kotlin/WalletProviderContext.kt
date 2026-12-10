@@ -61,7 +61,7 @@ private constructor(
     val getProtectedResourceMetadata: GetProtectedResourceMetadata,
     val getJsonWebKeySet: GetJsonWebKeySet,
 ) {
-    companion object {
+    companion {
         private val logger = LoggerFactory.getLogger(WalletProviderContext::class.java)
 
         context(application: Application)

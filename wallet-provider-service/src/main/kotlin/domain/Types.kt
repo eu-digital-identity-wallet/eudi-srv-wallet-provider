@@ -68,7 +68,7 @@ internal value class Issuer(
         )
     }
 
-    companion object {
+    companion {
         fun create(value: String): Issuer = Issuer(Url.parse(value))
     }
 }
@@ -96,7 +96,7 @@ internal typealias JsonWebKeyECCryptoPublicKey =
     @Serializable(with = ECCryptoPublicKeyJsonWebKeySerializer::class) CryptoPublicKey.EC
 
 @Serializable
-internal data class JsonWebKeySet(
+internal value class JsonWebKeySet(
     @Required
     @SerialName(RFC7517.KEYS)
     @Serializable(with = NonEmptyListSerializer::class)
@@ -104,11 +104,11 @@ internal data class JsonWebKeySet(
 )
 
 @Serializable
-internal data class Confirmation(
+internal value class Confirmation(
     @Required @SerialName(RFC7800.JWK) val jwk: JsonWebKeyECCryptoPublicKey,
 )
 
-internal data class JwsSigner(
+internal class JwsSigner(
     val signer: Signer,
     val certificateChain: NonEmptyList<X509Certificate>,
 ) : Signer by signer {

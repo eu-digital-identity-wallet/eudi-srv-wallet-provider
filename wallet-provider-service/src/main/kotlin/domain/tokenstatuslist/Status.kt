@@ -22,12 +22,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class Status(
+internal value class Status(
     @Required @SerialName(TokenStatusList.STATUS_LIST) val statusList: StatusListToken,
 )
 
 @Serializable
-internal data class StatusListToken(
+internal value class StatusListToken(
     @Required @SerialName(TokenStatusList.INDEX) val index: UInt,
     @Required @SerialName(TokenStatusList.URI) val uri: Uri,
 )

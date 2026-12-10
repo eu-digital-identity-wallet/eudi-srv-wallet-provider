@@ -63,7 +63,7 @@ internal sealed interface KeyAttestationIssuanceRequest {
         val challenge: ByteArray
 
         @Serializable
-        data class Android(
+        value class Android(
             override val nonce: Nonce? = null,
             @Required
             @Serializable(with = NonEmptyListSerializer::class)
@@ -94,7 +94,7 @@ internal sealed interface KeyAttestationIssuanceRequest {
         }
 
         @Serializable
-        data class Ios(
+        value class Ios(
             override val nonce: Nonce? = null,
             @Required
             @Serializable(with = NonEmptyListSerializer::class)
@@ -126,7 +126,7 @@ internal sealed interface KeyAttestationIssuanceRequest {
     }
 
     @Serializable
-    data class JwkSet(
+    value class JwkSet(
         override val nonce: Nonce? = null,
         val jwkSet: JsonWebKeySet,
         @Serializable(with = NonEmptyListSerializer::class)
@@ -136,7 +136,7 @@ internal sealed interface KeyAttestationIssuanceRequest {
 }
 
 internal sealed interface KeyAttestationIssuanceFailure {
-    class UnsupportedSigningAlgorithms(
+    value class UnsupportedSigningAlgorithms(
         val supportedSigningAlgorithm: JwsAlgorithm,
         val requestedSigningAlgorithms: NonEmptyList<JsonWebAlgorithm>,
     ) : KeyAttestationIssuanceFailure
@@ -150,9 +150,9 @@ internal sealed interface KeyAttestationIssuanceFailure {
         val errors: NonEmptyList<PlatformKeyAttestationValidationFailure>,
     ) : KeyAttestationIssuanceFailure
 
-    data object NonUniquePlatformAttestedKeys : KeyAttestationIssuanceFailure
+    value object NonUniquePlatformAttestedKeys : KeyAttestationIssuanceFailure
 
-    data class UnsupportedPlatformAttestedKeyCurve(
+    value class UnsupportedPlatformAttestedKeyCurve(
         val curve: ECCurve,
     ) : KeyAttestationIssuanceFailure
 }
@@ -170,9 +170,9 @@ internal value class KeyAttestationValidity(
         }
     }
 
-    companion object {
-        val Default: KeyAttestationValidity =
-            KeyAttestationValidity(TS3.MIN_KEY_ATTESTATION_VALIDITY)
+    companion {
+        val Default: KeyAttestationValidity
+            get() = KeyAttestationValidity(TS3.MIN_KEY_ATTESTATION_VALIDITY)
     }
 
     override fun toString(): String = value.toString()

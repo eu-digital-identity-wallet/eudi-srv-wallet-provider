@@ -29,13 +29,14 @@ internal interface Clock {
     fun Instant.toZonedDateTime(): ZonedDateTime =
         ZonedDateTime.ofInstant(toJavaInstant(), timeZone().toJavaZoneId())
 
-    companion object {
-        val System: Clock =
-            object : Clock {
-                override fun now(): Instant = kotlin.time.Clock.System.now()
+    companion {
+        val System: Clock
+            get() =
+                object : Clock {
+                    override fun now(): Instant = kotlin.time.Clock.System.now()
 
-                override fun timeZone(): TimeZone = TimeZone.currentSystemDefault()
-            }
+                    override fun timeZone(): TimeZone = TimeZone.currentSystemDefault()
+                }
     }
 }
 
