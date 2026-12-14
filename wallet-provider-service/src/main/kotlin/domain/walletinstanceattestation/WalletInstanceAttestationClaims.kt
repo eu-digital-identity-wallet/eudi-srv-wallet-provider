@@ -26,7 +26,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-internal data class WalletInstanceAttestationClaims(
+internal value class WalletInstanceAttestationClaims(
     @Required @SerialName(RFC7519.ISSUER) val issuer: Issuer,
     @Required @SerialName(RFC7519.SUBJECT) val subject: ClientId,
     @Required @SerialName(RFC7519.EXPIRES_AT) val expiresAt: EpochSecondsInstant,
@@ -45,7 +45,7 @@ internal data class WalletInstanceAttestationClaims(
 )
 
 @Serializable
-internal data class ClientStatus(
+internal value class ClientStatus(
     @Required @SerialName(TokenStatusList.STATUS) val status: Status,
     @Required @SerialName(RFC7519.EXPIRES_AT) val expiresAt: EpochSecondsInstant,
 )

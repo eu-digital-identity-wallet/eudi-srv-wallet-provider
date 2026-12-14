@@ -17,7 +17,7 @@ package eu.europa.ec.eudi.walletprovider.domain.challenge
 
 import kotlin.time.Instant
 
-internal data class Challenge(
+internal value class Challenge(
     val value: ByteArray,
     val createdAt: Instant,
     val expiresAt: Instant,
@@ -45,7 +45,7 @@ internal data class Challenge(
         return result
     }
 
-    companion object {
+    companion {
         const val MIN_LENGTH: Int = 32
         const val MAX_LENGTH: Int = 128
     }

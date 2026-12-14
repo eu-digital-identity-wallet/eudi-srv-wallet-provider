@@ -18,7 +18,7 @@ package eu.europa.ec.eudi.walletprovider.domain.platformkeyattestation
 import at.asitplus.attestation.AttestationResult
 import at.asitplus.signum.indispensable.CryptoPublicKey
 
-internal data class PlatformAttestedKey(
+internal value class PlatformAttestedKey(
     val publicKey: CryptoPublicKey.EC,
     val attestationResult: AttestationResult,
 ) {
