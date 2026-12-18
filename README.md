@@ -25,11 +25,25 @@ aiming for compliance with:
 * [ETSI TS 119 472-3 V1.1.1](https://www.etsi.org/deliver/etsi_ts/119400_119499/11947203/01.01.01_60/ts_11947203v010101p.pdf)
 
 > [!IMPORTANT]  
-> Wallet Provider is created strictly for testing and development purposes.   
-> By default, Wallet Provider acts as a **_MOCK_** Wallet Provider service, performing **_NO_** validations of platform Key Attestations 
-> provided by Wallets, issuing Attestations with **_NO_** further checks.    
-> Wallet Provider can be **_OPTIONALLY_** configured to perform validations of platform Key Attestations provided by Wallets, using the 
-> [Warden Supreme Attestation Library](https://github.com/a-sit-plus/warden-supreme).
+> Please note that Wallet Provider is a **testing tool**, designed to assist the development of Wallet Solutions.  
+>
+> It is **not hardened for production use-cases**, and we therefore **strongly recommend against deploying it in a production environment**.  
+>
+> The following design decisions are made on purpose:
+>
+> | # | Design decision | Implication |
+> |---|-----------------|-------------|
+> | 1 | **APIs do not require authentication** | Anyone who can reach the service can request and obtain Attestations. |
+> | 2 | **Platform Key Attestations are not validated by default** | Validation is performed only if the [Warden Supreme Attestation Library](https://github.com/a-sit-plus/warden-supreme) is explicitly configured. |
+> | 3 | **Challenge validation is also disabled by default** | The single-use Challenge mechanism is bypassed when platform Key Attestation validation is not configured. |
+> | 4 | **Wallet Instance Attestations and Key Attestations are issued even when plain JWKs are used** | Attestations can be obtained without the required Platform Key Attestations. |
+> | 5 | **Key Attestations always claim the highest security level** (ISO 18045 High) | This applies to key storage and user authentication, regardless of what was actually validated. |
+> | 6 | **No way to revoke Wallet Instances** | Wallet Provider does not implement or provide a revocation mechanism. |
+> | 7 | **CORS allows requests from any origin** | Any website can invoke the APIs from a browser. |
+> | 8 | **No rate limiting is enforced** | Combined with unauthenticated APIs, unlimited Attestation issuance is possible. |
+> | 9 | **Swagger UI is exposed by default** | The available endpoints are publicly documented. |
+>
+> Please keep in mind that these design decisions are made for testing purposes only and would **not be appropriate in a production environment**.
 
 ## Disclaimer
 
