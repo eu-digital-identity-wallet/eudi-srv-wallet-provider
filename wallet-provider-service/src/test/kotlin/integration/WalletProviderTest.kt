@@ -177,7 +177,7 @@ private class WalletProviderExtension :
                 )
         }
 
-    companion object {
+    companion {
         private val log = LoggerFactory.getLogger(WalletProviderExtension::class.java)
     }
 }

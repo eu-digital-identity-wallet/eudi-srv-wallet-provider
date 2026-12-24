@@ -120,7 +120,7 @@ private fun Logger.warn(failure: KeyAttestationIssuanceFailure) {
 }
 
 @Serializable
-private data class KeyAttestationResponse(
+private value class KeyAttestationResponse(
     @Required val keyAttestation: String,
 ) {
     constructor(keyAttestation: KeyAttestation) : this(keyAttestation.toString())
@@ -140,7 +140,7 @@ private enum class KeyAttestationError {
 }
 
 @Serializable
-private data class KeyAttestationErrorResponse(
+private value class KeyAttestationErrorResponse(
     @Required
     @Serializable(with = NonEmptyListSerializer::class)
     val errors: NonEmptyList<KeyAttestationError>,
